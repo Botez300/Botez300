@@ -6,7 +6,16 @@
       "mcp__claude-code-remote__list_triggers",
       "mcp__claude-code-remote__get_trigger",
       "mcp__claude-code-remote__update_trigger",
-      "Bash(python3 -I:*)"
+      "Bash(python3 -I:*)",
+      "Bash(python3:*)",
+      "Bash(PYTHONPATH=/home/user/Botez300 python3:*)",
+      "Bash(cd:*)",
+      "Bash(jq:*)",
+      "Bash(ls:*)",
+      "mcp__claude-code-remote__send_later",
+      "ToolSearch",
+      "Read",
+      "Edit(//tmp/claude-0/**)"
     ]
   }
 }
