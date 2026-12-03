@@ -1,0 +1,12 @@
+{
+  "permissions": {
+    "allow": [
+      "mcp__Robinhood_Agentic_Trading",
+      "mcp__TradingView__mcp-tv-get-economic-calendar",
+      "mcp__claude-code-remote__list_triggers",
+      "mcp__claude-code-remote__get_trigger",
+      "mcp__claude-code-remote__update_trigger",
+      "Bash(python3 -I:*)"
+    ]
+  }
+}
