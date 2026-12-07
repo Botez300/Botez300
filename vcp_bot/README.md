@@ -1,6 +1,6 @@
 # VCP bot (Minervini volatility contraction pattern + sector leadership)
 
-Replaced the Turtle System 1 bot on Dec 7, 2026, at the user's request. It runs nightly at 4:20 PM ET from the scheduled task "Turtle bot: nightly orders + rolling stops" on agentic account 801423179.
+Replaced the Turtle System 1 bot on Dec 7, 2026, at the user's request. It runs weekdays at 3:50 PM ET, 10 minutes before the close, from the scheduled task "VCP bot: nightly sector-leader scan, orders + rolling stops" on agentic account 801423179.
 
 ## Rules
 
@@ -12,7 +12,7 @@ Replaced the Turtle System 1 bot on Dec 7, 2026, at the user's request. It runs 
 | VCP | Base starts at the highest high of the last 120 sessions and must be ≥15 sessions old. At least 2 pullbacks, each ≤80% of the one before. First pullback ≤40%, last ≤15%. Pivot = high of the last contraction, within 5% of the base high. Stop = last contraction low − $0.01. Risk ≤ 8%. |
 | Actionable | State pre-breakout (close within 5% under the pivot). 10-day/50-day volume < 1.0 (dry-up). No earnings within 14 days. |
 | Market gate | No new buys while SPY closes under its 50-day SMA. |
-| Entry | Buy stop-limit, gfd: stop = pivot + 0.01, limit = stop × 1.02. Ranked by sector rank, then tightest last contraction, then RS. |
+| Entry | Buy stop-limit, GTC (so it carries into the next session; the next run cancels it if unfilled): stop = pivot + 0.01, limit = stop × 1.02. Names already trading at or above the pivot at run time are skipped. Ranked by sector rank, then tightest last contraction, then RS. |
 | Protective stop | When the buy fills, a GTC sell stop_market at the planned stop. |
 | Exit | Initial stop. Once the high close reaches entry + 2R, the stop moves to breakeven. After that it trails 1% under the 50-day SMA. Raised nightly, never lowered. |
 | Sizing | Whole shares. (cash − $500 floor − pending buys) / free slots, at limit × 1.0025. Most expensive first. A name that sizes to 0 shares is skipped. 5 slots. |
@@ -29,5 +29,5 @@ python3 -m unittest vcp_bot/tests/test_vcp.py
 ```
 
 - DAILY files are saved `get_equity_historicals` output with interval `day`, start about 15 months back, and end = today's date (excludes today).
-- TODAY30M files are the same symbols with interval `30minute` from 14:30Z today. They are rolled into today's bar automatically.
+- TODAY30M files are the same symbols with interval `30minute` from 14:30Z today. They are rolled into today's (partial, about 10 minutes short) bar automatically.
 - SPY must be in one of the daily files.
