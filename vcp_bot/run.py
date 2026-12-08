@@ -2,7 +2,7 @@
 
 Usage:
   python3 -I run.py sectors  DAILY.json [INTRADAY.json] --scan SCAN.json
-  python3 -I run.py setups   DAILY.json [INTRADAY.json] --spy-from DAILY.json --scan SCAN.json [--sectors Technology,Industrials]
+  python3 -I run.py setups   DAILY.json [INTRADAY.json] --scan SCAN.json[,SCAN10.json] [--sectors Technology,Industrials]
   python3 -I run.py stops    DAILY.json [INTRADAY.json] --positions POS.json
 
 DAILY.json: saved get_equity_historicals output (interval day, ~1.2 years). Must
@@ -10,6 +10,8 @@ include SPY (and the sector ETFs for `sectors`). INTRADAY.json (optional): the
 same call with interval 30minute for today; it is rolled into one bar per symbol
 and appended when its date is newer than the last daily bar.
 SCAN.json: saved run_scan / preview_scan output (columns Sector, Earnings date).
+Several scans may be given comma-separated (VCP scan + Trend Template 10/10 scan);
+rows are merged by ticker. `setups` prints a VCP row and a flag row per symbol.
 POS.json: {"SYM": {"entry": 100.0, "initial_stop": 93.0, "current_stop": 95.0}}
 """
 import json
@@ -18,6 +20,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import vcp  # noqa: E402
+import flag  # noqa: E402
 
 
 def load_bars(paths):
@@ -55,7 +58,14 @@ def load_bars(paths):
     return merged
 
 
-def load_scan(path):
+def load_scan(paths):
+    rows = {}
+    for path in paths.split(","):
+        rows.update(_load_one_scan(path))
+    return rows
+
+
+def _load_one_scan(path):
     data = json.load(open(path))
     rows = {}
     for r in data["data"]["result"]["results"]:
@@ -106,16 +116,23 @@ def main():
             info = scan.get(sym, {})
             if allowed and info.get("sector") not in allowed:
                 continue
-            ev = vcp.evaluate(sym, b, spy, info.get("earnings"), today)
-            ev["sector"] = info.get("sector")
-            if ev["actionable"]:
-                ev["order"] = vcp.entry_order(ev)
-            evs.append(ev)
-        order = {"pre-breakout": 0, "breakout": 1, "above-pivot-low-volume": 2, "in-base": 3,
+            pair = [vcp.evaluate(sym, b, spy, info.get("earnings"), today),
+                    flag.evaluate(sym, b, spy, info.get("earnings"), today)]
+            # one entry per name: VCP wins if both are actionable
+            if pair[0]["actionable"] and pair[1]["actionable"]:
+                pair[1]["actionable"] = False
+                pair[1]["flags"].append("also actionable as VCP; VCP order used")
+            for ev in pair:
+                ev["sector"] = info.get("sector")
+                if ev["actionable"]:
+                    ev["order"] = vcp.entry_order(ev)
+                evs.append(ev)
+        order = {"pre-breakout": 0, "breakout": 1, "above-pivot-low-volume": 2,
+                 "above-line-low-volume": 2, "in-base": 3, "in-flag": 3,
                  "extended": 4, "no-setup": 5, "damaged": 6}
         rank = {s: i for i, s in enumerate((arg("--sectors") or "").split(","))}
         evs.sort(key=lambda e: (not e["actionable"], order[e["state"]], rank.get(e.get("sector"), 99),
-                                e.get("last_depth") or 99, -(e.get("rs_gap_6m") or -99)))
+                                e.get("last_depth") or 99, -(e.get("rs_gap_6m") or e.get("rp") or -99)))
         for e in evs:
             print(json.dumps(e))
     elif mode == "stops":

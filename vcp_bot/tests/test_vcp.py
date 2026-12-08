@@ -1,6 +1,7 @@
 import os, sys, unittest
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 import vcp
+import flag
 
 
 def bar(d, o, h, l, c, v=1e6):
@@ -67,6 +68,56 @@ class T(unittest.TestCase):
 
     def test_floor_cent(self):
         self.assertEqual(vcp.floor_cent(96.46 - 0.01), 96.45)
+
+
+def flag_series():
+    """Uptrend, a ~20% pole, then a ~7% drift lower under falling highs on light volume."""
+    bars = uptrend(260)
+    i, p = len(bars), bars[-1]["close"]
+    for k in range(15):                       # pole
+        p *= 1.0125
+        bars.append(bar(i, p, p * 1.004, p * 0.996, p, 1.5e6)); i += 1
+    top = p
+    for k in range(10):                       # flag: lower highs, lower lows
+        p = top * (1 - 0.007 * (k + 1))
+        bars.append(bar(i, p, p * 1.003, p * 0.995, p, 0.5e6)); i += 1
+    return bars
+
+
+class TFlag(unittest.TestCase):
+    def test_rp_leader_and_laggard(self):
+        spy = uptrend(300, 100, 0.05)
+        self.assertGreater(flag.relative_performance(uptrend(300), spy), 95)
+        lag = uptrend(300, 100, 0.01)
+        self.assertLess(flag.relative_performance(lag, spy), 5)
+
+    def test_template_10(self):
+        spy = uptrend(300, 100, 0.05)
+        r = flag.trend_template_10(uptrend(300), spy)
+        self.assertTrue(r["ok"], r)
+        self.assertEqual(len(r["checks"]), 10)
+
+    def test_flag_found(self):
+        b = flag_series()
+        r = flag.find_flag(b)
+        self.assertTrue(r["valid"], r)
+        self.assertLess(r["slope_per_day"], 0)
+        self.assertLess(r["stop"], b[-1]["close"])
+        self.assertGreater(r["pivot"], b[-1]["close"])
+        self.assertGreaterEqual(r["pivot"], b[-1]["high"])  # never below today's range
+
+    def test_flag_evaluate_actionable(self):
+        b = flag_series()
+        spy = [dict(x, close=100 + 0.01 * k) for k, x in enumerate(b)]
+        ev = flag.evaluate("X", b, spy)
+        self.assertEqual(ev["state"], "pre-breakout", ev)
+        self.assertTrue(ev["actionable"], ev)
+        o = vcp.entry_order(ev)
+        self.assertLess(o["protective_stop"], o["stop_price"])
+
+    def test_no_flag_on_fresh_high(self):
+        r = flag.find_flag(uptrend(300))
+        self.assertFalse(r["valid"])
 
 
 class TestRun(unittest.TestCase):

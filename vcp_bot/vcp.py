@@ -221,22 +221,29 @@ def setup_state(bars, vcp, tt):
     return "in-base"
 
 
+def earnings_days(earnings_ymd, today_ymd):
+    """Calendar days from today (YYYY-MM-DD) to an earnings date (YYYYMMDD), or None."""
+    if not earnings_ymd or not today_ymd:
+        return None
+    from datetime import date
+    e = date(int(str(earnings_ymd)[:4]), int(str(earnings_ymd)[4:6]), int(str(earnings_ymd)[6:8]))
+    t = date(int(today_ymd[:4]), int(today_ymd[5:7]), int(today_ymd[8:10]))
+    return (e - t).days
+
+
 def evaluate(symbol, bars, spy_bars, earnings_ymd=None, today_ymd=None):
     tt = trend_template(bars, spy_bars)
     vcp = find_vcp(bars) if len(bars) >= 60 else {"valid": False, "why": "too few bars"}
     state = setup_state(bars, vcp, tt)
-    out = {"symbol": symbol, "close": bars[-1]["close"], "state": state,
+    out = {"symbol": symbol, "pattern": "vcp", "close": bars[-1]["close"], "state": state,
            "trend_ok": tt.get("ok"), "failed": [k for k, v in tt.get("checks", {}).items() if not v],
            "rs_gap_6m": None if tt.get("rs_gap_6m") is None else round(tt["rs_gap_6m"], 1),
            "sma50": None if tt.get("sma50") is None else round(tt["sma50"], 2)}
     out.update({k: v for k, v in vcp.items()})
     if out.get("pivot"):
         out["dist_to_pivot_pct"] = round((out["pivot"] / out["close"] - 1) * 100, 2)
-    if earnings_ymd and today_ymd:
-        from datetime import date
-        e = date(int(str(earnings_ymd)[:4]), int(str(earnings_ymd)[4:6]), int(str(earnings_ymd)[6:8]))
-        t = date(int(today_ymd[:4]), int(today_ymd[5:7]), int(today_ymd[8:10]))
-        days = (e - t).days
+    days = earnings_days(earnings_ymd, today_ymd)
+    if days is not None:
         out["earnings_in_days"] = days
         if 0 <= days <= EARNINGS_BLACKOUT_DAYS:
             out.setdefault("flags", []).append(f"earnings in {days} days")
