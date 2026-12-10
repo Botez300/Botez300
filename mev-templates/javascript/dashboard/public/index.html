@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MEV Arb Scanner</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="logo" aria-hidden="true">◆</span>
+    <div>
+      <h1>MEV Arb Scanner</h1>
+      <p class="sub">Triangular Uniswap V2 arbitrage · scan only, sends no transactions</p>
+    </div>
+  </div>
+  <div class="controls">
+    <span id="chain" class="chip" hidden></span>
+    <span id="state" class="pill pill-idle">Idle</span>
+    <button id="toggle" class="btn btn-primary">Start</button>
+  </div>
+</header>
+
+<div id="banner" class="banner" hidden></div>
+
+<main>
+  <section class="tiles" aria-label="Status">
+    <div class="tile"><span class="label">Latest block</span><span class="value" id="t-block">—</span><span class="hint" id="t-block-age"></span></div>
+    <div class="tile"><span class="label">Pools tracked</span><span class="value" id="t-pools">—</span><span class="hint" id="t-pools-loaded"></span></div>
+    <div class="tile"><span class="label">Arb paths</span><span class="value" id="t-paths">—</span><span class="hint">3-hop, from base token</span></div>
+    <div class="tile"><span class="label">Block handling</span><span class="value" id="t-ms">—</span><span class="hint" id="t-touched"></span></div>
+    <div class="tile"><span class="label">Opportunities seen</span><span class="value" id="t-opps">—</span><span class="hint" id="t-blocks"></span></div>
+    <div class="tile"><span class="label">Best spread</span><span class="value" id="t-best">—</span><span class="hint">before gas</span></div>
+  </section>
+
+  <div id="progress" class="progress" hidden>
+    <div class="progress-text" id="progress-text">Loading pools…</div>
+    <div class="progress-track"><div class="progress-bar" id="progress-bar"></div></div>
+  </div>
+
+  <div class="grid">
+    <div class="main-col">
+    <section class="card opps">
+      <div class="card-head">
+        <h2>Live opportunities</h2>
+        <span class="muted" id="opp-count">0 paths above threshold</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Route</th>
+              <th class="num">Spread</th>
+              <th class="num">Best size</th>
+              <th class="num">Est. profit</th>
+              <th class="num">Block</th>
+              <th>Pools</th>
+            </tr>
+          </thead>
+          <tbody id="opp-body">
+            <tr class="empty"><td colspan="6">Start the bot to scan for opportunities.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="footnote">Spread = return on 1 unit of the base token through the 3 pools, after the pools' swap fees and before gas. Best size steps the input up to the max size until profit stops rising.</p>
+    </section>
+
+    <section class="card logs-card">
+      <div class="card-head">
+        <h2>Log</h2>
+        <label class="check"><input type="checkbox" id="autoscroll" checked> Follow</label>
+      </div>
+      <div id="logs" class="logs" role="log" aria-live="polite"></div>
+    </section>
+    </div>
+
+    <aside class="side">
+      <section class="card">
+        <div class="card-head"><h2>Recent blocks</h2></div>
+        <div class="spark-wrap">
+          <svg id="spark" class="spark" viewBox="0 0 300 60" preserveAspectRatio="none" role="img" aria-label="Paths checked per block"></svg>
+          <div class="spark-legend muted">Paths re-checked per block</div>
+        </div>
+        <ol id="blocks" class="blocks"></ol>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2>Settings</h2>
+          <span class="muted" id="cfg-lock" hidden>Stop the bot to edit</span>
+        </div>
+        <form id="cfg">
+          <fieldset id="cfg-fields">
+            <label>HTTPS RPC URL
+              <input name="httpsUrl" type="url" placeholder="https://polygon-mainnet.example/v2/KEY" required autocomplete="off">
+            </label>
+            <label>WebSocket URL <span class="opt">optional, otherwise polls every 2s</span>
+              <input name="wssUrl" placeholder="wss://…" autocomplete="off">
+            </label>
+            <div class="row">
+              <label class="grow">Base token
+                <input name="baseToken" required spellcheck="false">
+              </label>
+              <label class="small">Decimals
+                <input name="baseDecimals" type="number" min="0" max="36" required>
+              </label>
+            </div>
+            <div class="sub-head">
+              <span>V2 factories</span>
+              <button type="button" class="btn btn-ghost btn-xs" id="add-factory">+ Add</button>
+            </div>
+            <div id="factories"></div>
+            <label>Blacklisted tokens <span class="opt">one address per line</span>
+              <textarea name="blacklist" rows="2" spellcheck="false"></textarea>
+            </label>
+            <div class="row">
+              <label>Min spread %
+                <input name="minSpread" type="number" step="any" required>
+              </label>
+              <label>Max size
+                <input name="maxAmountIn" type="number" step="any" min="0" required>
+              </label>
+              <label>Size step
+                <input name="amountStep" type="number" step="any" min="0" required>
+              </label>
+            </div>
+            <label>Log chunk (blocks per getLogs)
+              <input name="logChunk" type="number" min="1" required>
+            </label>
+            <div class="form-actions">
+              <span id="cfg-msg" class="muted"></span>
+              <button class="btn" type="submit">Save settings</button>
+            </div>
+          </fieldset>
+        </form>
+      </section>
+    </aside>
+  </div>
+
+</main>
+
+<template id="factory-row">
+  <div class="factory">
+    <input data-k="address" placeholder="Factory address" spellcheck="false" required>
+    <input data-k="fromBlock" type="number" min="0" placeholder="Start block" required title="Block the factory was deployed at">
+    <input data-k="fee" type="number" min="0" max="9999" placeholder="Fee" required title="Pool swap fee: 300 = 0.3%. The simulator rounds down to steps of 100 (0.1%)">
+    <button type="button" class="btn btn-ghost btn-xs remove" aria-label="Remove factory">✕</button>
+  </div>
+</template>
+
+<script src="/app.js"></script>
+</body>
+</html>
