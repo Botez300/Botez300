@@ -1,0 +1,1062 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LarpScreen: fake coding screens for your videos</title>
+<meta name="description" content="Type a project idea, get a realistic auto-typing code editor, terminal and deploy sequence. Record it as a video for TikTok, Reels and Shorts.">
+<style>
+  :root {
+    --bg: #0b0d12; --panel: #12151d; --line: #222838; --text: #e6e9f2; --muted: #8a93a8;
+    --accent: #7c5cff; --accent2: #22d3a6; --danger: #ff4d6d;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
+    font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  .app { display: grid; grid-template-columns: 340px 1fr; height: 100vh; }
+  aside { background: var(--panel); border-right: 1px solid var(--line); padding: 18px; overflow-y: auto; }
+  h1 { font-size: 20px; margin: 0 0 2px; letter-spacing: -0.02em; }
+  h1 span { color: var(--accent2); }
+  .tag { color: var(--muted); margin: 0 0 16px; font-size: 13px; }
+  label { display: block; font-size: 12px; color: var(--muted); margin: 14px 0 6px; text-transform: uppercase; letter-spacing: .05em; }
+  input[type=text], select, textarea {
+    width: 100%; background: #0b0e15; color: var(--text); border: 1px solid var(--line);
+    border-radius: 8px; padding: 9px 10px; font: inherit; }
+  textarea { min-height: 90px; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12px; resize: vertical; }
+  input[type=range] { width: 100%; accent-color: var(--accent); }
+  .row { display: flex; gap: 8px; }
+  .row > * { flex: 1; }
+  .seg { display: flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  .seg button { flex: 1; background: transparent; border: 0; color: var(--muted); padding: 8px 0; cursor: pointer; font: inherit; }
+  .seg button.on { background: var(--accent); color: #fff; }
+  .checks { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px; margin-top: 10px; }
+  .checks label { margin: 0; text-transform: none; letter-spacing: 0; font-size: 13px; color: var(--text); display: flex; gap: 6px; align-items: center; }
+  .btn { width: 100%; border: 0; border-radius: 10px; padding: 11px; font: 600 14px system-ui, sans-serif; cursor: pointer; margin-top: 10px; }
+  .btn.primary { background: var(--accent); color: #fff; }
+  .btn.rec { background: var(--danger); color: #fff; }
+  .btn.ghost { background: transparent; color: var(--text); border: 1px solid var(--line); }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .pro { margin-top: 18px; padding: 12px; border: 1px dashed var(--accent); border-radius: 10px; font-size: 13px; }
+  .pro b { color: var(--accent2); }
+  .pro .row { margin-top: 8px; }
+  .pro .btn { margin-top: 0; }
+  .small { font-size: 12px; color: var(--muted); }
+  main { display: flex; align-items: center; justify-content: center; padding: 20px; overflow: hidden; position: relative; }
+  canvas { max-width: 100%; max-height: calc(100vh - 40px); border-radius: 10px; box-shadow: 0 20px 80px rgba(0,0,0,.6); background: #000; }
+  .recbadge { position: absolute; top: 18px; right: 22px; background: var(--danger); color: #fff; padding: 6px 12px; border-radius: 99px; font-weight: 700; display: none; }
+  .recbadge.on { display: block; animation: pulse 1s infinite; }
+  @keyframes pulse { 50% { opacity: .55; } }
+  details summary { cursor: pointer; color: var(--muted); margin-top: 14px; font-size: 13px; }
+  @media (max-width: 860px) {
+    .app { grid-template-columns: 1fr; height: auto; }
+    main { min-height: 60vh; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside>
+    <h1>Larp<span>Screen</span></h1>
+    <p class="tag">Look like you shipped it in an hour. Type an idea, hit record.</p>
+
+    <label for="prompt">What are you "building"?</label>
+    <input id="prompt" type="text" value="AI TikTok clone for dogs" maxlength="60">
+
+    <label for="tpl">Stack</label>
+    <select id="tpl">
+      <option value="react">React + TypeScript (web app)</option>
+      <option value="python">Python + FastAPI (AI backend)</option>
+      <option value="roblox">Roblox game (Luau)</option>
+    </select>
+
+    <label>Format</label>
+    <div class="seg" id="aspect">
+      <button data-v="9:16" class="on">9:16 TikTok</button>
+      <button data-v="16:9">16:9 YouTube</button>
+      <button data-v="1:1">1:1</button>
+    </div>
+
+    <label for="theme">Theme</label>
+    <select id="theme">
+      <option value="midnight">Midnight</option>
+      <option value="matrix">Terminal Green</option>
+      <option value="synth">Synthwave</option>
+      <option value="paper">Paper (light)</option>
+    </select>
+
+    <label for="hook">Hook caption (9:16 only)</label>
+    <input id="hook" type="text" value="POV: you vibe coded a startup in 1 hour" maxlength="70">
+
+    <label for="speed">Typing speed: <span id="speedv"></span> chars/sec</label>
+    <input id="speed" type="range" min="8" max="140" value="38">
+
+    <div class="checks">
+      <label><input type="checkbox" id="human" checked> Human typos</label>
+      <label><input type="checkbox" id="sound" checked> Key sounds</label>
+      <label><input type="checkbox" id="deploy" checked> Deploy finale</label>
+      <label><input type="checkbox" id="sales" checked> Sales pop-ups</label>
+    </div>
+
+    <details>
+      <summary>Use your own code (optional)</summary>
+      <label for="custom">Replaces the first file in the scene</label>
+      <textarea id="custom" placeholder="Paste code here..."></textarea>
+    </details>
+
+    <button class="btn primary" id="play">▶ Play preview</button>
+    <button class="btn rec" id="record">● Record video</button>
+    <button class="btn ghost" id="full">⛶ Fullscreen (for screen capture)</button>
+    <p class="small" id="recnote">Keep this tab in front while it records. You get a .webm or .mp4 file at the end.</p>
+
+    <div class="pro" id="probox">
+      <div><b>Pro</b>: no watermark on your videos.</div>
+      <button class="btn primary" id="buy" style="margin-top:8px">Get Pro</button>
+      <div class="row">
+        <input id="code" type="text" placeholder="Have a code?">
+        <button class="btn ghost" id="redeem" style="flex:0 0 90px">Unlock</button>
+      </div>
+      <div class="small" id="promsg"></div>
+    </div>
+  </aside>
+  <main>
+    <div class="recbadge" id="recbadge">● REC</div>
+    <canvas id="cv" width="1080" height="1920"></canvas>
+  </main>
+</div>
+
+<!-- ========================= SCENE TEMPLATES =========================
+     Placeholders: {{Name}} PascalCase, {{name}} camelCase, {{slug}} kebab-case,
+     {{snake}} snake_case, {{title}} the idea in Title Case.
+     Keep lines under ~50 characters so they fit the 9:16 layout. -->
+
+<script type="text/plain" data-tpl="react" data-file="src/App.tsx" data-lang="ts">
+import { useState, useEffect } from "react";
+import { generate } from "./lib/ai";
+import { Feed } from "./components/Feed";
+
+export default function {{Name}}() {
+  const [items, setItems] = useState<Item[]>([]);
+  const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    // warm the model so first gen is instant
+    generate.warmup({ model: "fast" });
+  }, []);
+
+  async function handleCreate(prompt: string) {
+    setLoading(true);
+    const result = await generate({
+      prompt,
+      context: "{{title}}",
+      stream: true,
+    });
+    setItems((prev) => [result, ...prev]);
+    setLoading(false);
+  }
+
+  return (
+    <main className="app">
+      <h1>{{title}}</h1>
+      <PromptBar onSubmit={handleCreate} />
+      {loading ? <Spinner /> : <Feed items={items} />}
+    </main>
+  );
+}
+</script>
+<script type="text/plain" data-tpl="react" data-file="src/lib/ai.ts" data-lang="ts">
+const API = import.meta.env.VITE_API_URL;
+const cache = new Map<string, Result>();
+
+export async function generate(opts: GenOpts) {
+  const key = JSON.stringify(opts);
+  if (cache.has(key)) return cache.get(key)!;
+
+  const res = await fetch(`${API}/v1/generate`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: key,
+  });
+  if (!res.ok) throw new Error("generation failed");
+
+  const data: Result = await res.json();
+  cache.set(key, data);
+  return data;
+}
+
+generate.warmup = (cfg: WarmupCfg) =>
+  fetch(`${API}/v1/warmup`, {
+    method: "POST",
+    body: JSON.stringify(cfg),
+  });
+</script>
+
+<script type="text/plain" data-tpl="python" data-file="app/main.py" data-lang="py">
+from fastapi import FastAPI, HTTPException
+from pydantic import BaseModel
+from .{{snake}} import {{Name}}Model
+
+app = FastAPI(title="{{title}}")
+model = {{Name}}Model.load("weights/v3")
+
+
+class Request(BaseModel):
+    prompt: str
+    temperature: float = 0.7
+    max_tokens: int = 512
+
+
+@app.post("/v1/generate")
+async def generate(req: Request):
+    if not req.prompt.strip():
+        raise HTTPException(400, "empty prompt")
+    # stream tokens straight from the model
+    out = await model.generate(
+        req.prompt,
+        temperature=req.temperature,
+        max_tokens=req.max_tokens,
+    )
+    return {"output": out, "model": model.version}
+
+
+@app.get("/health")
+def health():
+    return {"ok": True, "gpu": model.device}
+</script>
+<script type="text/plain" data-tpl="python" data-file="app/{{snake}}.py" data-lang="py">
+import torch
+from dataclasses import dataclass
+
+
+@dataclass
+class {{Name}}Model:
+    net: torch.nn.Module
+    device: str = "cuda"
+    version: str = "v3"
+
+    @classmethod
+    def load(cls, path: str):
+        net = torch.load(f"{path}/model.pt")
+        net.eval()
+        return cls(net.to("cuda"))
+
+    @torch.inference_mode()
+    async def generate(self, prompt, **kw):
+        ids = self.tokenize(prompt)
+        out = self.net.generate(ids, **kw)
+        return self.decode(out[0])
+</script>
+
+<script type="text/plain" data-tpl="roblox" data-file="src/server/{{Name}}.server.luau" data-lang="lua">
+local Players = game:GetService("Players")
+local DataStore = game:GetService("DataStoreService")
+local Remotes = require(script.Parent.Remotes)
+
+local store = DataStore:GetDataStore("{{Name}}_v2")
+local Sessions = {}
+
+-- load player data with retry
+local function load(player)
+  for attempt = 1, 3 do
+    local ok, data = pcall(function()
+      return store:GetAsync(player.UserId)
+    end)
+    if ok then
+      Sessions[player] = data or { coins = 0, level = 1 }
+      Remotes.Sync:FireClient(player, Sessions[player])
+      return
+    end
+    task.wait(attempt)
+  end
+end
+
+Players.PlayerAdded:Connect(load)
+
+Players.PlayerRemoving:Connect(function(player)
+  store:SetAsync(player.UserId, Sessions[player])
+  Sessions[player] = nil
+end)
+</script>
+<script type="text/plain" data-tpl="roblox" data-file="src/client/Shop.client.luau" data-lang="lua">
+local Remotes = require(game.ReplicatedStorage.Remotes)
+local TweenService = game:GetService("TweenService")
+
+local gui = script.Parent:WaitForChild("ShopGui")
+local info = TweenInfo.new(0.35, Enum.EasingStyle.Back)
+
+-- pop the shop open with a bounce
+local function open()
+  gui.Frame.Size = UDim2.fromScale(0, 0)
+  gui.Enabled = true
+  TweenService:Create(gui.Frame, info, {
+    Size = UDim2.fromScale(0.6, 0.7),
+  }):Play()
+end
+
+Remotes.Sync.OnClientEvent:Connect(function(data)
+  gui.Frame.Coins.Text = tostring(data.coins)
+end)
+
+gui.OpenButton.Activated:Connect(open)
+</script>
+
+<script>
+"use strict";
+
+/* ============================ CONFIG ============================
+   paymentLink: paste a payment link (for example a Stripe Payment Link)
+   where people buy Pro. Leave "" to hide the buy button.
+   proCodeHashes: SHA-256 hex hashes of unlock codes you hand out after
+   purchase. The demo code below is "LARP-DEMO-2026"; replace it.
+   Note: this unlock runs in the browser only, so a determined user can
+   bypass it. Fine for launch; move it to a server once it sells.        */
+const CONFIG = {
+  paymentLink: "",
+  proCodeHashes: [
+    "e89c182af77341cd0f15e2a225f9ccffd96403e85bc89e60f5a995335c9165ed"
+  ],
+  watermark: "made with LarpScreen",
+};
+
+/* ============================ THEMES ============================ */
+const THEMES = {
+  midnight: {
+    wall: ["#1b2140", "#3a1f5c"], win: "#0f1320", title: "#0a0d17", side: "#0c1019",
+    tabOn: "#0f1320", tabOff: "#0a0d17", gutter: "#4a5272", gutterOn: "#c6cbe0",
+    lineHi: "rgba(124,140,255,0.07)", text: "#d5dbf0", comment: "#5f6a8c", keyword: "#c792ea",
+    string: "#c3e88d", number: "#f78c6c", fn: "#82aaff", type: "#ffcb6b", punct: "#89ddff",
+    cursor: "#ffcc00", term: "#080b12", termText: "#cfd6ea", ok: "#22d3a6", warn: "#ffcb6b",
+    path: "#82aaff", accent: "#7c5cff", border: "#1d2338", status: "#5a3fd6", statusText: "#fff",
+  },
+  matrix: {
+    wall: ["#000000", "#002a12"], win: "#020a04", title: "#000000", side: "#010603",
+    tabOn: "#020a04", tabOff: "#000", gutter: "#1f5f32", gutterOn: "#6dff9c",
+    lineHi: "rgba(0,255,90,0.06)", text: "#4dff88", comment: "#1f7a3e", keyword: "#b6ffcb",
+    string: "#2fd36b", number: "#9dffb8", fn: "#d7ffe2", type: "#7dffa8", punct: "#39b86a",
+    cursor: "#b6ffcb", term: "#000", termText: "#4dff88", ok: "#b6ffcb", warn: "#e6ff6d",
+    path: "#7dffa8", accent: "#00ff66", border: "#0b3018", status: "#0a4d22", statusText: "#b6ffcb",
+  },
+  synth: {
+    wall: ["#2b0f4c", "#ff2e88"], win: "#1a1030", title: "#140b26", side: "#160d29",
+    tabOn: "#1a1030", tabOff: "#140b26", gutter: "#6b4f9c", gutterOn: "#ffd6f5",
+    lineHi: "rgba(255,46,136,0.08)", text: "#f3e9ff", comment: "#8a74b8", keyword: "#ff5cae",
+    string: "#ffd166", number: "#f97e72", fn: "#36f9f6", type: "#fede5d", punct: "#ff8bd1",
+    cursor: "#36f9f6", term: "#120a22", termText: "#f3e9ff", ok: "#72f1b8", warn: "#fede5d",
+    path: "#36f9f6", accent: "#ff2e88", border: "#2f1d52", status: "#ff2e88", statusText: "#fff",
+  },
+  paper: {
+    wall: ["#dfe7f5", "#f6e9dc"], win: "#ffffff", title: "#eef1f6", side: "#f6f7fa",
+    tabOn: "#ffffff", tabOff: "#eef1f6", gutter: "#b2b9c7", gutterOn: "#3b4252",
+    lineHi: "rgba(30,80,200,0.05)", text: "#24292f", comment: "#8b949e", keyword: "#cf222e",
+    string: "#0a3069", number: "#0550ae", fn: "#8250df", type: "#953800", punct: "#57606a",
+    cursor: "#0969da", term: "#f6f8fa", termText: "#24292f", ok: "#1a7f37", warn: "#9a6700",
+    path: "#0969da", accent: "#0969da", border: "#d8dee4", status: "#0969da", statusText: "#fff",
+  },
+};
+
+const KEYWORDS = {
+  ts: "import export from default function const let var return if else for while async await new throw true false null undefined typeof interface type class extends of in as try catch",
+  py: "from import def class return if elif else for while in not and or is None True False async await with as raise try except lambda pass yield",
+  lua: "local function end if then else elseif for do while return not and or nil true false in repeat until",
+};
+const COMMENT = { ts: "//", py: "#", lua: "--" };
+const LANG_LABEL = { ts: "TypeScript", py: "Python", lua: "Luau" };
+
+/* ======================== SCENE BUILDING ======================== */
+const STOP = new Set("a an the for with of to and app that my your in on using built build".split(" "));
+
+function names(prompt) {
+  const words = (prompt.toLowerCase().match(/[a-z0-9]+/g) || []).filter(w => !STOP.has(w));
+  const w = (words.length ? words : ["my", "startup"]).slice(0, 3);
+  const cap = s => s[0].toUpperCase() + s.slice(1);
+  const Name = w.map(cap).join("").replace(/^\d+/, "") || "Startup";
+  const title = (prompt.trim() || "My Startup").split(/\s+/).map(s =>
+    s.length <= 3 && s === s.toUpperCase() ? s : cap(s.toLowerCase())).join(" ").slice(0, 30);
+  return {
+    Name, name: Name[0].toLowerCase() + Name.slice(1),
+    slug: w.join("-"), snake: w.join("_"), title,
+  };
+}
+
+function fill(str, n) {
+  return str.replace(/\{\{(\w+)\}\}/g, (_, k) => (k in n ? n[k] : _));
+}
+
+function templateFiles(tpl, n) {
+  return [...document.querySelectorAll(`script[data-tpl="${tpl}"]`)].map(el => ({
+    file: fill(el.dataset.file, n),
+    lang: el.dataset.lang,
+    text: fill(el.textContent.replace(/^\n/, "").replace(/\s+$/, ""), n) + "\n",
+  }));
+}
+
+const TREES = {
+  react: ["▾ src", "  ▸ components", "  ▸ lib", "  App.tsx", "  main.tsx", "▸ public", "index.html", "package.json", "tsconfig.json", "vite.config.ts", "README.md"],
+  python: ["▾ app", "  __init__.py", "  main.py", "  {{snake}}.py", "▸ tests", "▸ weights", "Dockerfile", "requirements.txt", "pyproject.toml", "README.md"],
+  roblox: ["▾ src", "  ▾ server", "    {{Name}}.server.luau", "  ▾ client", "    Shop.client.luau", "  ▸ shared", "default.project.json", "aftman.toml", "README.md"],
+};
+
+function buildScript(cfg) {
+  const n = names(cfg.prompt);
+  const files = templateFiles(cfg.tpl, n);
+  if (cfg.custom.trim()) files[0].text = cfg.custom.replace(/\r/g, "").replace(/\s+$/, "") + "\n";
+  const S = [];
+  const t = cfg.tpl;
+  const [f1, f2] = files;
+
+  S.push({ type: "cmd", text: t === "python" ? "pip install -r requirements.txt" : t === "roblox" ? "rojo serve" : "npm create vite@latest " + n.slug });
+  if (t === "python") {
+    S.push({ type: "out", lines: ["Collecting fastapi==0.128.0", "Collecting torch==2.9.1", "Collecting pydantic==2.12.4"], delay: 110 });
+    S.push({ type: "progress", label: "installing", dur: 1600 });
+    S.push({ type: "out", lines: [["ok", "Successfully installed 37 packages"]], delay: 80 });
+  } else if (t === "roblox") {
+    S.push({ type: "out", lines: ["Rojo server listening:", "  Address: localhost", "  Port:    34872", ["ok", "✓ Connected to Studio"]], delay: 120 });
+  } else {
+    S.push({ type: "out", lines: ["Scaffolding project in ./" + n.slug + "...", "Done. Now run:", "  cd " + n.slug + " && npm install"], delay: 120 });
+    S.push({ type: "progress", label: "npm install", dur: 1500 });
+    S.push({ type: "out", lines: [["ok", "added 1,284 packages in 4s"]], delay: 80 });
+  }
+
+  S.push({ type: "file", file: f1.file, lang: f1.lang });
+  S.push({ type: "type", text: f1.text });
+  S.push({ type: "wait", ms: 400 });
+  if (f2) {
+    S.push({ type: "file", file: f2.file, lang: f2.lang });
+    S.push({ type: "type", text: f2.text });
+    S.push({ type: "wait", ms: 400 });
+  }
+
+  if (t === "python") {
+    S.push({ type: "cmd", text: "pytest -q" });
+    S.push({ type: "out", lines: ["............ ", ["ok", "12 passed in 1.84s"]], delay: 220 });
+  } else if (t === "roblox") {
+    S.push({ type: "cmd", text: "rojo build -o " + n.Name + ".rbxl" });
+    S.push({ type: "out", lines: [["ok", "Built project to " + n.Name + ".rbxl"]], delay: 200 });
+  } else {
+    S.push({ type: "cmd", text: "npm run build" });
+    S.push({ type: "out", lines: ["vite v7.2.0 building for production...", "✓ 214 modules transformed.", "dist/index.html          0.46 kB", "dist/assets/index.js   148.21 kB │ gzip: 47.90 kB", ["ok", "✓ built in 1.21s"]], delay: 140 });
+  }
+
+  if (cfg.deploy) {
+    S.push({ type: "wait", ms: 300 });
+    if (t === "roblox") {
+      S.push({ type: "cmd", text: "rbxcloud place publish --version-type published" });
+      S.push({ type: "progress", label: "publishing", dur: 1900 });
+      S.push({ type: "out", lines: [["ok", "✓ Published " + n.title + " (v1.0.0)"], ["warn", "  players online: 0 → 1,024"]], delay: 260 });
+    } else {
+      S.push({ type: "cmd", text: "ship --prod" });
+      S.push({ type: "out", lines: ["▲ Uploading build output...", "▲ Provisioning edge network..."], delay: 260 });
+      S.push({ type: "progress", label: "deploying", dur: 1900 });
+      S.push({ type: "out", lines: [["ok", "✓ Live at https://" + n.slug + ".app"], ["warn", "  ready in 9.8s · 34 regions"]], delay: 260 });
+    }
+  }
+
+  if (cfg.sales) {
+    S.push({ type: "wait", ms: 700 });
+    const robux = t === "roblox";
+    const items = robux
+      ? [["Game pass purchased", "VIP Pass", 399], ["Game pass purchased", "2x Coins", 199], ["Dev product", "500 Gems", 99], ["Game pass purchased", "VIP Pass", 399], ["Game pass purchased", "Speed Coil", 149]]
+      : [["New subscriber", "Pro plan · monthly", 19], ["New subscriber", "Pro plan · yearly", 190], ["New subscriber", "Pro plan · monthly", 19], ["New sale", "Lifetime deal", 99], ["New subscriber", "Team plan", 49]];
+    items.forEach((it, i) => S.push({ type: "toast", title: it[0], body: it[1], amount: it[2], robux, gap: i < 2 ? 900 : 520 }));
+    S.push({ type: "wait", ms: 2200 });
+  } else {
+    S.push({ type: "wait", ms: 1200 });
+  }
+  return { script: S, names: n, files: files.map(f => f.file), tree: TREES[t].map(s => fill(s, n)) };
+}
+
+/* ============================ ENGINE ============================ */
+class Engine {
+  constructor() { this.load({ script: [], names: names(""), files: [], tree: [] }, {}); }
+
+  load(scene, cfg) {
+    this.scene = scene;
+    this.cfg = cfg;
+    this.i = 0;
+    this.wait = 600;
+    this.files = {};
+    this.tabs = [];
+    this.active = null;
+    this.term = [];
+    this.termInput = null;
+    this.toasts = [];
+    this.revenue = 0;
+    this.revShown = 0;
+    this.done = false;
+    this.clock = 0;
+    this.lastType = -1e9;
+    this.onKey = null;
+    this.onDone = null;
+  }
+
+  charDelay() { return 1000 / (this.cfg.speed || 38); }
+
+  update(dt) {
+    this.clock += dt;
+    this.revShown += (this.revenue - this.revShown) * Math.min(1, dt / 180);
+    if (this.done) return;
+    this.wait -= dt;
+    let guard = 0;
+    while (this.wait <= 0 && !this.done && guard++ < 5000) this.wait += this.tick();
+  }
+
+  key(kind) { this.lastType = this.clock; if (this.onKey) this.onKey(kind); }
+
+  typeInto(a, target) {
+    // target: function(appendStr | null for backspace)
+    const cd = this.charDelay();
+    if (!a._init) { a._init = true; a._pos = 0; a._q = []; }
+    if (a._q.length) {
+      const op = a._q.shift();
+      if (op === "\b") { target(null); this.key("bs"); return cd * 2.2; }
+      target(op); this.key("k"); return cd * (0.7 + Math.random() * 0.6);
+    }
+    if (a._pos >= a.text.length) return -1;
+    const c = a.text[a._pos++];
+    if (c === "\n") {
+      let ind = "";
+      while (a.text[a._pos] === " ") { ind += " "; a._pos++; }
+      target("\n" + ind); this.key("enter");
+      return cd * 3 + 40;
+    }
+    if (this.cfg.human && /[a-z]/.test(c) && Math.random() < 0.022) {
+      const near = "qwertyuiopasdfghjklzxcvbnm";
+      const wrong = near[(near.indexOf(c) + (Math.random() < 0.5 ? 1 : 25)) % 26];
+      target(wrong); this.key("k");
+      a._q.push("\b", c);
+      return cd * 4;
+    }
+    target(c); this.key(c === " " ? "space" : "k");
+    let d = cd * (0.55 + Math.random() * 0.9);
+    if (",;{}()".includes(c)) d += cd * 1.2;
+    if (Math.random() < 0.015) d += 250; // little thinking pause
+    return d;
+  }
+
+  tick() {
+    const a = this.scene.script[this.i];
+    if (!a) { this.done = true; if (this.onDone) this.onDone(); return 0; }
+    switch (a.type) {
+      case "file": {
+        if (!this.files[a.file]) { this.files[a.file] = { text: "", lang: a.lang, scroll: 0 }; this.tabs.push(a.file); }
+        this.active = a.file; this.i++; return 450;
+      }
+      case "type": {
+        const f = this.files[this.active];
+        const r = this.typeInto(a, s => { f.text = s === null ? f.text.slice(0, -1) : f.text + s; });
+        if (r < 0) { this.i++; return 250; }
+        return r;
+      }
+      case "cmd": {
+        if (this.termInput === null) { this.termInput = ""; return 250; }
+        const r = this.typeInto(a, s => { this.termInput = s === null ? this.termInput.slice(0, -1) : this.termInput + s; });
+        if (r < 0) {
+          this.term.push({ kind: "prompt", text: this.termInput });
+          this.termInput = null; this.key("enter"); this.i++; return 380;
+        }
+        return r * 0.8;
+      }
+      case "out": {
+        a._k = a._k || 0;
+        const ln = a.lines[a._k++];
+        const [cls, text] = Array.isArray(ln) ? ln : ["", ln];
+        this.term.push({ kind: "out", cls, text });
+        if (a._k >= a.lines.length) { this.i++; return 220; }
+        return a.delay || 100;
+      }
+      case "progress": {
+        if (!a._line) { a._line = { kind: "progress", label: a.label, p: 0 }; this.term.push(a._line); a._s = 0; }
+        a._s++;
+        a._line.p = Math.min(1, a._s / 40);
+        if (a._line.p >= 1) { this.i++; return 200; }
+        return a.dur / 40 * (0.5 + Math.random());
+      }
+      case "wait": this.i++; return a.ms;
+      case "toast": {
+        this.toasts.push({ ...a, t0: this.clock });
+        this.revenue += a.amount;
+        this.key("cash");
+        this.i++; return a.gap || 700;
+      }
+    }
+    this.i++; return 10;
+  }
+}
+
+/* =========================== RENDERER =========================== */
+const MONO = 'ui-monospace, "SFMono-Regular", "JetBrains Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace';
+const SANS = 'system-ui, -apple-system, "Segoe UI", Roboto, "DejaVu Sans", sans-serif';
+const SIZES = { "9:16": [1080, 1920], "16:9": [1920, 1080], "1:1": [1080, 1080] };
+
+function rr(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+}
+
+function tokenize(line, lang) {
+  const kw = KEYWORDS[lang] || KEYWORDS.ts;
+  const kws = tokenize.cache[lang] || (tokenize.cache[lang] = new Set(kw.split(" ")));
+  const cm = COMMENT[lang] || "//";
+  const out = [];
+  let i = 0;
+  while (i < line.length) {
+    const rest = line.slice(i);
+    if (rest.startsWith(cm)) { out.push(["comment", rest]); break; }
+    let m;
+    if ((m = rest.match(/^("(?:[^"\\]|\\.)*"?|'(?:[^'\\]|\\.)*'?|`(?:[^`\\]|\\.)*`?)/))) { out.push(["string", m[0]]); }
+    else if ((m = rest.match(/^\d+(?:\.\d+)?/))) { out.push(["number", m[0]]); }
+    else if ((m = rest.match(/^[A-Za-z_$][\w$]*/))) {
+      const w = m[0];
+      const next = line[i + w.length];
+      out.push([kws.has(w) ? "keyword" : next === "(" ? "fn" : /^[A-Z]/.test(w) ? "type" : "text", w]);
+    }
+    else if ((m = rest.match(/^\s+/))) { out.push(["text", m[0]]); }
+    else { m = [rest[0]]; out.push(["punct", m[0]]); }
+    i += m[0].length;
+  }
+  return out;
+}
+tokenize.cache = {};
+
+function layout(aspect) {
+  const [W, H] = SIZES[aspect];
+  if (aspect === "9:16") {
+    return { W, H, win: { x: 36, y: 330, w: W - 72, h: 1330 }, side: 0, font: 27, termFrac: 0.36, caption: true };
+  }
+  if (aspect === "1:1") {
+    return { W, H, win: { x: 36, y: 36, w: W - 72, h: H - 72 }, side: 0, font: 23, termFrac: 0.34, caption: false };
+  }
+  return { W, H, win: { x: 70, y: 50, w: W - 140, h: H - 100 }, side: 280, font: 24, termFrac: 0.33, caption: false };
+}
+
+function wrapText(ctx, text, maxW) {
+  const words = text.split(" "); const lines = []; let cur = "";
+  for (const w of words) {
+    const t = cur ? cur + " " + w : w;
+    if (ctx.measureText(t).width > maxW && cur) { lines.push(cur); cur = w; } else cur = t;
+  }
+  if (cur) lines.push(cur);
+  return lines;
+}
+
+function money(v, robux) {
+  const n = Math.round(v).toLocaleString("en-US");
+  return robux ? "R$ " + n : "$" + n;
+}
+
+function render(ctx, eng, cfg) {
+  const L = layout(cfg.aspect);
+  const T = THEMES[cfg.theme];
+  const { W, H, win } = L;
+  const now = eng.clock;
+
+  // wallpaper
+  const g = ctx.createLinearGradient(0, 0, W, H);
+  g.addColorStop(0, T.wall[0]); g.addColorStop(1, T.wall[1]);
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+
+  // hook caption
+  if (L.caption && cfg.hook.trim()) {
+    ctx.font = `800 62px ${SANS}`;
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    const lines = wrapText(ctx, cfg.hook.trim(), W - 120).slice(0, 3);
+    const lh = 76; const y0 = 170 - (lines.length - 1) * lh / 2;
+    lines.forEach((ln, k) => {
+      ctx.lineWidth = 10; ctx.strokeStyle = "rgba(0,0,0,0.85)"; ctx.lineJoin = "round";
+      ctx.strokeText(ln, W / 2, y0 + k * lh);
+      ctx.fillStyle = "#fff"; ctx.fillText(ln, W / 2, y0 + k * lh);
+    });
+    ctx.textAlign = "left";
+  }
+
+  // window
+  ctx.save();
+  ctx.shadowColor = "rgba(0,0,0,0.55)"; ctx.shadowBlur = 60; ctx.shadowOffsetY = 24;
+  rr(ctx, win.x, win.y, win.w, win.h, 18); ctx.fillStyle = T.win; ctx.fill();
+  ctx.restore();
+  ctx.save();
+  rr(ctx, win.x, win.y, win.w, win.h, 18); ctx.clip();
+
+  // title bar
+  const tb = 46;
+  ctx.fillStyle = T.title; ctx.fillRect(win.x, win.y, win.w, tb);
+  ["#ff5f57", "#febc2e", "#28c840"].forEach((c, k) => {
+    ctx.beginPath(); ctx.arc(win.x + 26 + k * 24, win.y + tb / 2, 7.5, 0, Math.PI * 2); ctx.fillStyle = c; ctx.fill();
+  });
+  ctx.font = `500 17px ${SANS}`; ctx.fillStyle = T.gutter; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.fillText(eng.scene.names.slug + " — " + (eng.active || "welcome"), win.x + win.w / 2, win.y + tb / 2);
+  ctx.textAlign = "left";
+
+  const statusH = 32;
+  const bodyY = win.y + tb, bodyH = win.h - tb - statusH;
+  const sideW = L.side;
+
+  // sidebar
+  if (sideW) {
+    ctx.fillStyle = T.side; ctx.fillRect(win.x, bodyY, sideW, bodyH);
+    ctx.fillStyle = T.border; ctx.fillRect(win.x + sideW - 1, bodyY, 1, bodyH);
+    ctx.font = `700 13px ${SANS}`; ctx.fillStyle = T.gutter; ctx.textBaseline = "middle";
+    ctx.fillText("EXPLORER", win.x + 20, bodyY + 26);
+    ctx.font = `15px ${SANS}`;
+    eng.scene.tree.forEach((item, k) => {
+      const y = bodyY + 62 + k * 30;
+      const nameOnly = item.trim();
+      const isActive = eng.active && eng.active.endsWith(nameOnly) && !nameOnly.startsWith("▸") && !nameOnly.startsWith("▾");
+      if (isActive) { ctx.fillStyle = T.lineHi; ctx.fillRect(win.x, y - 14, sideW - 1, 28); }
+      ctx.fillStyle = isActive ? T.gutterOn : T.gutter;
+      ctx.fillText(item.replace(/^ +/, m => "   ".repeat(m.length / 2)), win.x + 20, y);
+    });
+  }
+
+  // tabs
+  const ex = win.x + sideW, ew = win.w - sideW;
+  const tabH = 44;
+  ctx.fillStyle = T.tabOff; ctx.fillRect(ex, bodyY, ew, tabH);
+  ctx.font = `15px ${SANS}`; ctx.textBaseline = "middle";
+  let tx = ex;
+  eng.tabs.forEach(f => {
+    const label = f.split("/").pop();
+    const w = ctx.measureText(label).width + 48;
+    if (f === eng.active) {
+      ctx.fillStyle = T.tabOn; ctx.fillRect(tx, bodyY, w, tabH);
+      ctx.fillStyle = T.accent; ctx.fillRect(tx, bodyY, w, 2);
+    }
+    ctx.fillStyle = f === eng.active ? T.gutterOn : T.gutter;
+    ctx.fillText(label, tx + 18, bodyY + tabH / 2);
+    ctx.fillStyle = T.border; ctx.fillRect(tx + w - 1, bodyY + 8, 1, tabH - 16);
+    tx += w;
+  });
+
+  // editor
+  const termH = Math.round(bodyH * L.termFrac);
+  const edY = bodyY + tabH, edH = bodyH - tabH - termH;
+  const fs = L.font, lh = Math.round(fs * 1.5);
+  ctx.font = `${fs}px ${MONO}`;
+  const cw = ctx.measureText("M").width;
+  const file = eng.files[eng.active];
+  const gutterW = cw * 3.6;
+  const codeX = ex + gutterW + 18;
+  const minimap = sideW ? 90 : 0;
+
+  if (!file) {
+    ctx.font = `600 ${fs + 6}px ${SANS}`; ctx.fillStyle = T.gutter; ctx.textAlign = "center";
+    ctx.fillText("Setting up " + eng.scene.names.title + "…", ex + ew / 2, edY + edH / 2);
+    ctx.textAlign = "left";
+  } else {
+    const lines = file.text.split("\n");
+    const curLine = lines.length - 1;
+    const rows = Math.floor((edH - 20) / lh);
+    const target = Math.max(0, curLine - rows + 3);
+    file.scroll += (target - file.scroll) * 0.18;
+    if (Math.abs(target - file.scroll) < 0.01) file.scroll = target;
+    const first = Math.floor(file.scroll);
+    const off = (file.scroll - first) * lh;
+
+    ctx.save();
+    ctx.beginPath(); ctx.rect(ex, edY, ew, edH); ctx.clip();
+    ctx.textBaseline = "middle";
+    for (let r = 0; r <= rows + 1; r++) {
+      const li = first + r;
+      if (li >= lines.length) break;
+      const y = edY + 14 + r * lh - off + lh / 2;
+      if (li === curLine) { ctx.fillStyle = T.lineHi; ctx.fillRect(ex, y - lh / 2, ew, lh); }
+      ctx.font = `${fs}px ${MONO}`;
+      ctx.fillStyle = li === curLine ? T.gutterOn : T.gutter;
+      ctx.textAlign = "right"; ctx.fillText(String(li + 1), ex + gutterW, y); ctx.textAlign = "left";
+      let x = codeX;
+      for (const [cls, s] of tokenize(lines[li], file.lang)) {
+        ctx.fillStyle = T[cls] || T.text;
+        ctx.fillText(s, x, y);
+        x += s.length * cw;
+      }
+      if (li === curLine) {
+        const typing = now - eng.lastType < 500;
+        if (typing || Math.floor(now / 530) % 2 === 0) {
+          ctx.fillStyle = T.cursor; ctx.fillRect(codeX + lines[li].length * cw, y - fs * 0.62, 3, fs * 1.24);
+        }
+      }
+    }
+    // minimap
+    if (minimap) {
+      const mx = ex + ew - minimap;
+      ctx.fillStyle = "rgba(0,0,0,0.12)"; ctx.fillRect(mx, edY, minimap, edH);
+      lines.forEach((ln, k) => {
+        const len = ln.trimEnd().length; if (!len) return;
+        const ind = ln.length - ln.trimStart().length;
+        ctx.fillStyle = T.gutter; ctx.globalAlpha = 0.55;
+        ctx.fillRect(mx + 10 + ind * 1.3, edY + 10 + k * 4, Math.min(minimap - 20, (len - ind) * 1.3), 2.2);
+      });
+      ctx.globalAlpha = 0.12; ctx.fillStyle = T.text;
+      ctx.fillRect(mx, edY + 10 + first * 4 - 2, minimap, rows * 4);
+      ctx.globalAlpha = 1;
+    }
+    ctx.restore();
+  }
+
+  // terminal
+  const ty = edY + edH;
+  ctx.fillStyle = T.term; ctx.fillRect(ex, ty, ew, termH);
+  ctx.fillStyle = T.border; ctx.fillRect(ex, ty, ew, 1);
+  ctx.font = `600 13px ${SANS}`; ctx.fillStyle = T.gutterOn; ctx.textBaseline = "middle";
+  ctx.fillText("TERMINAL", ex + 20, ty + 22);
+  ctx.fillStyle = T.accent; ctx.fillRect(ex + 20, ty + 34, 72, 2);
+  ctx.font = `13px ${SANS}`; ctx.fillStyle = T.gutter;
+  ctx.fillText("OUTPUT     PROBLEMS", ex + 120, ty + 22);
+
+  const tfs = Math.round(fs * 0.86), tlh = Math.round(tfs * 1.45);
+  ctx.font = `${tfs}px ${MONO}`;
+  const tcw = ctx.measureText("M").width;
+  const prompt = "➜ " + eng.scene.names.slug + " ";
+  const rowsT = Math.floor((termH - 56) / tlh);
+  const all = eng.term.slice();
+  if (eng.termInput !== null) all.push({ kind: "input", text: eng.termInput });
+  const vis = all.slice(-rowsT);
+  ctx.save(); ctx.beginPath(); ctx.rect(ex, ty + 44, ew, termH - 44); ctx.clip();
+  vis.forEach((ln, k) => {
+    const y = ty + 56 + k * tlh + tlh / 2;
+    let x = ex + 20;
+    if (ln.kind === "prompt" || ln.kind === "input") {
+      ctx.fillStyle = T.ok; ctx.fillText("➜ ", x, y); x += tcw * 2;
+      ctx.fillStyle = T.path; ctx.fillText(eng.scene.names.slug, x, y); x += tcw * (eng.scene.names.slug.length + 1);
+      ctx.fillStyle = T.termText; ctx.fillText(ln.text, x, y);
+      if (ln.kind === "input" && (now - eng.lastType < 500 || Math.floor(now / 530) % 2 === 0)) {
+        ctx.fillStyle = T.cursor; ctx.fillRect(x + ln.text.length * tcw + 2, y - tfs * 0.6, tcw * 0.6, tfs * 1.2);
+      }
+    } else if (ln.kind === "progress") {
+      const n = 24, filled = Math.round(ln.p * n);
+      ctx.fillStyle = T.termText; ctx.fillText(ln.label + " ", x, y); x += tcw * (ln.label.length + 1);
+      ctx.fillStyle = T.ok; ctx.fillText("█".repeat(filled), x, y);
+      ctx.fillStyle = T.border; ctx.fillText("█".repeat(n - filled), x + filled * tcw, y);
+      ctx.fillStyle = T.termText; ctx.fillText(" " + Math.round(ln.p * 100) + "%", x + n * tcw, y);
+    } else {
+      ctx.fillStyle = ln.cls === "ok" ? T.ok : ln.cls === "warn" ? T.warn : T.termText;
+      ctx.fillText(ln.text, x, y);
+    }
+  });
+  ctx.restore();
+
+  // status bar
+  const sy = win.y + win.h - statusH;
+  ctx.fillStyle = T.status; ctx.fillRect(win.x, sy, win.w, statusH);
+  ctx.font = `14px ${SANS}`; ctx.fillStyle = T.statusText; ctx.textBaseline = "middle";
+  ctx.fillText("⎇ main   ✓ 0 problems", win.x + 16, sy + statusH / 2);
+  if (file) {
+    const lines = file.text.split("\n");
+    const info = `Ln ${lines.length}, Col ${lines[lines.length - 1].length + 1}    UTF-8    ${LANG_LABEL[file.lang] || ""}`;
+    ctx.textAlign = "right"; ctx.fillText(info, win.x + win.w - 16, sy + statusH / 2); ctx.textAlign = "left";
+  }
+  ctx.restore(); // window clip
+
+  // toasts + revenue
+  L.termTop = ty;
+  drawToasts(ctx, eng, L, T, now);
+
+  // watermark
+  if (!cfg.pro) {
+    ctx.font = `600 ${L.W > 1500 ? 22 : 26}px ${SANS}`;
+    ctx.textAlign = "right"; ctx.textBaseline = "alphabetic";
+    ctx.fillStyle = "rgba(255,255,255,0.75)";
+    ctx.strokeStyle = "rgba(0,0,0,0.5)"; ctx.lineWidth = 4;
+    const wy = L.caption ? H - 200 : H - 18;
+    ctx.strokeText(CONFIG.watermark, W - 30, wy); ctx.fillText(CONFIG.watermark, W - 30, wy);
+    ctx.textAlign = "left";
+  }
+}
+
+function drawToasts(ctx, eng, L, T, now) {
+  if (!eng.toasts.length) return;
+  const { win } = L;
+  const robux = eng.toasts[0].robux;
+  const tw = Math.min(520, win.w - 80), th = 96;
+  const right = win.x + win.w - 24;
+  const top = win.y + 70;
+  const visible = eng.toasts.filter(t => now - t.t0 < 5200).slice(-3);
+  visible.forEach((t, k) => {
+    const age = now - t.t0;
+    const inP = Math.min(1, age / 320);
+    const ease = 1 - Math.pow(1 - inP, 3);
+    const fade = age > 4700 ? Math.max(0, 1 - (age - 4700) / 500) : 1;
+    const idx = visible.length - 1 - k;
+    const x = right - tw + (1 - ease) * (tw + 60);
+    const y = top + idx * (th + 14);
+    ctx.save();
+    ctx.globalAlpha = fade;
+    ctx.shadowColor = "rgba(0,0,0,0.45)"; ctx.shadowBlur = 30; ctx.shadowOffsetY = 10;
+    rr(ctx, x, y, tw, th, 20); ctx.fillStyle = "rgba(250,250,252,0.97)"; ctx.fill();
+    ctx.shadowColor = "transparent";
+    ctx.beginPath(); ctx.arc(x + 50, y + th / 2, 26, 0, Math.PI * 2); ctx.fillStyle = "#16a34a"; ctx.fill();
+    ctx.fillStyle = "#fff"; ctx.font = `800 28px ${SANS}`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText(robux ? "R$" : "$", x + 50, y + th / 2 + 1);
+    ctx.textAlign = "left";
+    ctx.fillStyle = "#111827"; ctx.font = `700 24px ${SANS}`;
+    ctx.fillText(t.title, x + 92, y + 34);
+    ctx.fillStyle = "#6b7280"; ctx.font = `20px ${SANS}`;
+    ctx.fillText(t.body + " · now", x + 92, y + 66);
+    ctx.fillStyle = "#16a34a"; ctx.font = `800 28px ${SANS}`; ctx.textAlign = "right";
+    ctx.fillText("+" + money(t.amount, robux), x + tw - 22, y + th / 2);
+    ctx.restore();
+  });
+
+  // revenue pill
+  const label = (robux ? "Earned today  " : "Revenue today  ") + money(eng.revShown, robux);
+  ctx.font = `800 30px ${SANS}`;
+  const pw = ctx.measureText(label).width + 56, ph = 64;
+  const px = win.x + L.side + (win.w - L.side) / 2 - pw / 2, py = L.termTop - ph - 16;
+  ctx.save();
+  ctx.shadowColor = "rgba(0,0,0,0.4)"; ctx.shadowBlur = 24;
+  rr(ctx, px, py, pw, ph, ph / 2); ctx.fillStyle = "#16a34a"; ctx.fill();
+  ctx.restore();
+  ctx.fillStyle = "#fff"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.fillText(label, px + pw / 2, py + ph / 2 + 1);
+  ctx.textAlign = "left";
+}
+
+/* ============================ SOUND ============================ */
+const Sound = {
+  ctx: null, dest: null, buf: null, enabled: true,
+  init() {
+    if (this.ctx) { this.ctx.resume(); return; }
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    this.ctx = new AC();
+    this.dest = this.ctx.createMediaStreamDestination();
+    const len = Math.floor(this.ctx.sampleRate * 0.045);
+    this.buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+    const d = this.buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 6);
+  },
+  play(kind) {
+    if (!this.enabled || !this.ctx) return;
+    const c = this.ctx, t = c.currentTime;
+    if (kind === "cash") {
+      [1318, 1760].forEach((f, k) => {
+        const o = c.createOscillator(), g = c.createGain();
+        o.type = "sine"; o.frequency.value = f;
+        g.gain.setValueAtTime(0.0001, t + k * 0.08);
+        g.gain.exponentialRampToValueAtTime(0.18, t + k * 0.08 + 0.01);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + k * 0.08 + 0.35);
+        o.connect(g); g.connect(c.destination); g.connect(this.dest);
+        o.start(t + k * 0.08); o.stop(t + k * 0.08 + 0.4);
+      });
+      return;
+    }
+    const s = c.createBufferSource(); s.buffer = this.buf;
+    s.playbackRate.value = (kind === "space" || kind === "enter" ? 0.65 : 0.9) + Math.random() * 0.35;
+    const f = c.createBiquadFilter(); f.type = "bandpass"; f.frequency.value = kind === "enter" ? 1800 : 3200; f.Q.value = 0.8;
+    const g = c.createGain(); g.gain.value = kind === "enter" ? 0.55 : 0.35;
+    s.connect(f); f.connect(g); g.connect(c.destination); g.connect(this.dest);
+    s.start();
+  },
+};
+
+/* ============================== UI ============================== */
+const $ = id => document.getElementById(id);
+const canvas = $("cv"), ctx = canvas.getContext("2d");
+const eng = new Engine();
+let aspect = "9:16";
+let pro = localStorage.getItem("larpscreen_pro") === "1";
+
+function readCfg() {
+  return {
+    prompt: $("prompt").value, tpl: $("tpl").value, theme: $("theme").value, aspect,
+    hook: $("hook").value, speed: +$("speed").value, human: $("human").checked,
+    deploy: $("deploy").checked, sales: $("sales").checked, custom: $("custom").value, pro,
+  };
+}
+
+function restart() {
+  const cfg = readCfg();
+  const [W, H] = SIZES[cfg.aspect];
+  if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; }
+  eng.load(buildScript(cfg), cfg);
+  eng.onKey = k => Sound.play(k);
+}
+
+// live-update settings that do not need a restart
+function liveCfg() {
+  const c = readCfg();
+  eng.cfg.speed = c.speed; eng.cfg.human = c.human; eng.cfg.theme = c.theme; eng.cfg.hook = c.hook; eng.cfg.pro = pro;
+  Sound.enabled = $("sound").checked;
+  $("speedv").textContent = c.speed;
+}
+
+["speed", "human", "theme", "hook", "sound"].forEach(id => $(id).addEventListener("input", liveCfg));
+["prompt", "tpl", "deploy", "sales", "custom"].forEach(id => $(id).addEventListener("change", restart));
+document.querySelectorAll("#aspect button").forEach(b => b.addEventListener("click", () => {
+  document.querySelectorAll("#aspect button").forEach(x => x.classList.toggle("on", x === b));
+  aspect = b.dataset.v; restart();
+}));
+
+$("play").addEventListener("click", () => { Sound.init(); restart(); });
+$("full").addEventListener("click", () => { Sound.init(); restart(); (canvas.requestFullscreen || canvas.webkitRequestFullscreen).call(canvas); });
+
+// recording
+let recorder = null;
+$("record").addEventListener("click", () => {
+  if (recorder) { recorder.stop(); return; }
+  if (!window.MediaRecorder || !canvas.captureStream) { alert("This browser can't record. Try Chrome, Edge or Firefox, or use Fullscreen + your phone/OS screen recorder."); return; }
+  Sound.init();
+  restart();
+  const stream = canvas.captureStream(60);
+  if ($("sound").checked && Sound.dest) Sound.dest.stream.getAudioTracks().forEach(t => stream.addTrack(t));
+  const types = ["video/mp4;codecs=avc1", "video/mp4", "video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus", "video/webm"];
+  const mime = types.find(t => MediaRecorder.isTypeSupported(t)) || "";
+  const chunks = [];
+  recorder = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 12_000_000 });
+  recorder.ondataavailable = e => e.data.size && chunks.push(e.data);
+  recorder.onstop = () => {
+    const blob = new Blob(chunks, { type: recorder.mimeType || "video/webm" });
+    const ext = (recorder.mimeType || "").includes("mp4") ? "mp4" : "webm";
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `larpscreen-${eng.scene.names.slug}-${aspect.replace(":", "x")}.${ext}`;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 60_000);
+    recorder = null;
+    $("record").textContent = "● Record video";
+    $("recbadge").classList.remove("on");
+  };
+  recorder.start(250);
+  $("record").textContent = "■ Stop & save";
+  $("recbadge").classList.add("on");
+  eng.onDone = () => setTimeout(() => recorder && recorder.state === "recording" && recorder.stop(), 1200);
+});
+
+// pro unlock
+async function sha256(s) {
+  const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
+  return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, "0")).join("");
+}
+function refreshPro() {
+  $("probox").style.display = pro ? "none" : "";
+  $("buy").style.display = CONFIG.paymentLink ? "" : "none";
+  eng.cfg.pro = pro;
+}
+$("buy").addEventListener("click", () => window.open(CONFIG.paymentLink, "_blank", "noopener"));
+$("redeem").addEventListener("click", async () => {
+  const code = $("code").value.trim().toUpperCase();
+  if (!code) return;
+  if (!crypto.subtle) { $("promsg").textContent = "Unlock needs https."; return; }
+  if (CONFIG.proCodeHashes.includes(await sha256(code))) {
+    pro = true; localStorage.setItem("larpscreen_pro", "1"); refreshPro();
+  } else {
+    $("promsg").textContent = "That code didn't work.";
+  }
+});
+
+// main loop
+let last = performance.now();
+function frame(t) {
+  const dt = Math.min(50, t - last); last = t;
+  eng.update(dt);
+  render(ctx, eng, eng.cfg);
+  requestAnimationFrame(frame);
+}
+
+liveCfg();
+restart();
+refreshPro();
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
