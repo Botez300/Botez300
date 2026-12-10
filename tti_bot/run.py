@@ -12,7 +12,8 @@ Usage:
 
 DAILY.json: saved get_equity_historicals output (interval day, ~15 months or
 more; 2+ years for --weekly). SPY must be included. Rows print as JSON lines.
-MAP.json: {"NVDA": {"sector": "XLK", "industry": "SMH"}, ...}
+MAP.json: {"NVDA": {"sector": "XLK", "industry": "SMH", "group": "31130020"}, ...}
+          ("group" is optional: the exact industry used for the top-3 rule)
 EARN.json: {"NVDA": "2026-12-18", ...}  (next earnings date)
 POS.json: {"SYM": {"entry": 100, "stop": 95, "targets": [110, 120, 140], "hits": 0}}
 """
@@ -111,13 +112,20 @@ def main():
     elif mode == "scan":
         mp = json.load(open(arg("--map"))) if arg("--map") else {}
         earn = json.load(open(arg("--earnings"))) if arg("--earnings") else {}
+        # RS is measured against the industry ETF (or sector ETF); the top-3 rule
+        # groups by "group" (e.g. an exact industry code) when the map gives one.
         group_of = {s: (m.get("industry") or m.get("sector")) for s, m in mp.items()}
+        rank_by = {s: (m.get("group") or group_of[s]) for s, m in mp.items()}
         groups = {e: bars[e] for e in set(group_of.values()) if e and e in bars}
-        posture = tti.market_posture(spy, stocks, bars.get("HYG"), bars.get("IEF"))
+        # Breadth on the sector/industry ETFs when present: a pre-filtered stock
+        # universe (all uptrends) would always read near 100%.
+        etf_breadth = {e: b for e, b in bars.items() if e in ETF_SYMBOLS and e not in ("SPY", "HYG", "IEF")}
+        posture = tti.market_posture(spy, etf_breadth or stocks, bars.get("HYG"), bars.get("IEF"))
         emit({"posture": posture["posture"], "risk_multiplier": posture["risk_multiplier"],
-              "checks": posture["checks"]})
+              "checks": posture["checks"], "breadth_pct": posture["breadth_pct"],
+              "breadth_on": "sector/industry ETFs" if etf_breadth else "universe"})
         scores = tti.flow_scores(stocks, spy, group_of, groups)
-        leaders = tti.top_per_group(scores, group_of) if mp else set(scores)
+        leaders = tti.top_per_group(scores, rank_by) if mp else set(scores)
         equity = float(arg("--equity", 0)) or None
         min_score = float(arg("--min-score", tti.MIN_FLOW_SCORE))
         rows = []
@@ -126,7 +134,7 @@ def main():
             c = [x["close"] for x in b]
             s200 = tti.sma(c, 40 if weekly else 200)
             row = {"symbol": sym, "date": b[-1]["date"], "close": c[-1], **sc,
-                   "group": group_of.get(sym), "top3_in_group": sym in leaders}
+                   "group": rank_by.get(sym), "vs": group_of.get(sym), "top3_in_group": sym in leaders}
             gates = {"score": sc["flow_score"] >= min_score, "liquid": sc["liquid"],
                      "above_200": s200 is not None and c[-1] > s200, "top3": sym in leaders}
             row["gates"] = gates
