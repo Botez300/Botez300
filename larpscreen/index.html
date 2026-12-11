@@ -306,13 +306,13 @@ gui.OpenButton.Activated:Connect(open)
    paymentLink: paste a payment link (for example a Stripe Payment Link)
    where people buy Pro. Leave "" to hide the buy button.
    proCodeHashes: SHA-256 hex hashes of unlock codes you hand out after
-   purchase. The demo code below is "LARP-DEMO-2026"; replace it.
+   purchase. Hash a code with: printf 'YOUR-CODE' | sha256sum
    Note: this unlock runs in the browser only, so a determined user can
    bypass it. Fine for launch; move it to a server once it sells.        */
 const CONFIG = {
   paymentLink: "",
   proCodeHashes: [
-    "e89c182af77341cd0f15e2a225f9ccffd96403e85bc89e60f5a995335c9165ed"
+    "e6a6e80c4fcad681a3e08cccff38c88ce2bdf4c7f0745c5d9ce05260a40ea289"
   ],
   watermark: "made with LarpScreen",
 };
