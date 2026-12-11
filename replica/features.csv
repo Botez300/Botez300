@@ -1,0 +1,78 @@
+feature,area,priority,original,clone,notes
+Sign in (single user),account,must,yes,no,personal tool: one account; email + password or OAuth
+Symbol search across stocks ETFs indices crypto fx,charting,must,yes,no,S03; asset coverage depends on the data source chosen
+Candlestick chart with zoom pan crosshair,charting,must,yes,no,S02; use a charting library
+Timeframes 1m to monthly,charting,must,yes,no,intraday depth depends on data source
+Extended hours data toggle,charting,must,yes,no,
+Log and linear scale,charting,must,yes,no,auto trendlines must respect it
+Core indicators (SMA EMA RSI MACD ATR BBands volume avg RS vs SPY),indicators,must,yes,no,original has 300+; start with what vcp_bot and the Trend Template use
+Indicator settings (length source colour pane),indicators,must,yes,no,S05
+Automated trendlines from swing highs and lows,auto analysis,must,yes,no,S02/S04; own algorithm; vcp_bot flag.py already fits a falling resistance line
+Trendline settings (wick or body; gaps; quality filter),auto analysis,must,yes,no,S04
+Lock or remove an auto trendline,auto analysis,must,yes,no,right-click menu
+Manual drawing tools (trendline horizontal fib rectangle text),drawings,must,yes,no,
+Watchlists (create add remove reorder),watchlists,must,yes,no,S10
+Market scanner over a universe with saved scans,scanner,must,yes,no,S11; universes: S&P 500 Nasdaq 100 Russell 1000 watchlists
+Condition builder shared by scanner alerts backtests,scripts,must,yes,no,S12; one JSON condition format everywhere
+Scan results table with custom columns and click to chart,scanner,must,yes,no,sector industry earnings date like vcp_bot's scans
+Built-in scans: Trend Template VCP flag,scanner,must,no,no,from vcp_bot; the user's own logic; not in the original
+Multi-factor alerts,alerts,must,yes,no,S15
+Alert delivery: push email webhook,alerts,must,yes,no,SMS optional (costs per message)
+Alerts list with status and history,alerts,must,yes,no,S17 / M02
+Mobile: watchlist + chart split view,mobile,must,yes,no,M01
+Mobile: alerts tab and push notifications,mobile,must,yes,no,M02
+Mobile: full-screen chart with timeframes and indicators,mobile,should,yes,no,M03
+Mobile: drawings and workspace synced from web,mobile,should,yes,no,
+Dynamic alerts on trendlines and indicators (break touch bounce),alerts,should,yes,no,S16
+Multi-timeframe analysis overlay (higher TF lines dashed),auto analysis,should,yes,no,
+Automated Fibonacci retracements,auto analysis,should,yes,no,
+Candlestick pattern detection and labels,auto analysis,should,yes,no,
+Chart pattern detection (flags triangles wedges H&S),auto analysis,should,yes,no,vcp_bot detects VCP and flags already
+Support/resistance heatmap,auto analysis,should,yes,no,own method (price-volume clustering)
+Analysis timestamp marker on chart,auto analysis,should,yes,no,their name for it is trademark-ish; call it something else
+Scheduled scans with results delivered,scanner,should,yes,no,vcp_bot already runs nightly at 3:50 PM ET
+Current-candle vs last-closed-candle option in scans,scanner,should,yes,no,
+Multi-timeframe conditions in scans,scanner,should,yes,no,
+Strategy tester: settings entry exits run,backtesting,should,yes,no,S13; no look-ahead
+Backtest results: stats equity curve trades on chart CSV,backtesting,should,yes,no,S14
+Entry/exit from an explicit signal list,backtesting,should,yes,no,lets vcp_bot signals be backtested
+Exit rules: take profit stop loss trailing N candles,backtesting,should,yes,no,add vcp_bot's breakeven at 2R and 50-day trail
+Multi-symbol backtest,backtesting,should,yes,no,
+Strategy bots (paper trading),bots,should,yes,no,S18; paper first
+Bots placing real orders via the user's broker,bots,should,yes,no,Robinhood connector or Alpaca/IBKR API; never SignalStack
+Bot control notifications (critical/verbose),bots,should,yes,no,
+Workspaces (save switch rename),workspaces,should,yes,no,S07
+Multi-chart layouts 1 to 4 panes,workspaces,should,yes,no,S06
+Right sidebar widgets (watchlist alerts notes),workspaces,should,yes,no,S09
+Earnings dividends splits markers on chart,other data,should,yes,no,needs a corporate-events source
+Earnings date as a scan condition,scanner,should,yes,no,vcp_bot blocks entries within 14 days of earnings
+Hotkeys,charting,could,yes,no,
+Heikin Ashi bars line area chart types,charting,could,yes,no,
+Anchored indicators (anchored VWAP),indicators,could,yes,no,
+Indicator on another symbol / ratio and composite symbols,indicators,could,yes,no,
+Custom JavaScript indicators,indicators,could,yes,no,S20; sandboxed
+Dashboard / multi-symbol grid view,workspaces,could,yes,no,S08
+Smart watchlists (sector industry market-cap auto lists),watchlists,could,yes,no,
+Script manager for condition templates,scripts,could,yes,no,S19
+AI: describe a scan or condition in plain words,scripts,could,yes,no,user's own Claude API key
+AI assistant chat,ai,could,yes,no,S25; own design and name
+Fundamentals panel and analyst estimates,other data,could,yes,no,S23; needs a fundamentals source
+Insider trades and 13F holdings,other data,could,yes,no,free from SEC EDGAR
+Congress trading,other data,could,yes,no,public disclosures
+Short volume and dark pool volume,other data,could,yes,no,FINRA public files
+FRED economic data,other data,could,yes,no,free FRED API with the user's key
+Seasonality profiles,other data,could,yes,no,computed from price history
+Options chain and chart a contract,options,could,yes,no,S21; options data costs extra
+Market maps and live data flow,research,could,yes,no,S22
+Volume-weighted candles (Raindrop-style),charting,skip,yes,skip,Raindrop Charts is their registered trademark; could later add an own-design variant under another name
+Quant model lab (KNN models cross-breeding),ai,skip,yes,skip,research project of its own; revisit after phase 2
+Their licensed news feed and social sentiment lists,other data,skip,yes,skip,Benzinga StockTwits Quiver data is licensed to them
+Unusual options flow,options,skip,yes,skip,needs a paid OPRA-derived feed
+Real-time futures data,data,skip,yes,skip,CME licence; add later only if the user pays for a feed
+Add-on store / marketplace,sharing,skip,yes,skip,their network and partners
+Sharing scans watchlists strategies with other traders,sharing,skip,yes,skip,single-user tool
+SignalStack broker routing,bots,skip,yes,skip,partner deal; clone talks to the broker directly
+Browser extension,devices,skip,yes,skip,not needed for personal use
+Plans billing trials,account,skip,yes,skip,personal tool; nothing to sell
+Professional vs non-pro data entitlements survey,data,skip,yes,skip,exchange-licensing paperwork belongs to the data vendor
+Support desk and 1-on-1 training,support,skip,yes,skip,
