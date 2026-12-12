@@ -1,0 +1,406 @@
+{
+  "source": "https://huggingface.co/api/models",
+  "asOf": "2026-12-02",
+  "note": "Downloads and likes are the values returned by the Hugging Face API. Downloads are not a benchmark score. Follow the model card for license terms.",
+  "builds": [
+    {
+      "repoId": "Wa1k3r/Qwen3.8-27b-CODER-4q_xs-24GB-262k-Optimalcardfit",
+      "family": "Qwen",
+      "format": "GGUF",
+      "downloads": 279,
+      "likes": 3,
+      "baseModel": "Qwen/Qwen3.8-27B",
+      "license": "apache-2.0",
+      "revision": "fdc29e2c3744724a171adea3141c4a59f3fcb2d9",
+      "note": "The publisher describes this ungated Qwen3.8 27B CODER build as abliterated and quantized with LexiPanel. The GGUF includes the model's draft head. The model card documents the publisher's llama.cpp setup on a Radeon RX 7900 XTX, not a general 24 GB fit guarantee."
+    },
+    {
+      "repoId": "mradermacher/Huihui-Qwen3.5-4B-abliterated-GGUF",
+      "family": "Qwen",
+      "format": "GGUF",
+      "downloads": 225282,
+      "likes": 48,
+      "baseModel": "huihui-ai/Huihui-Qwen3.5-4B-abliterated",
+      "license": "apache-2.0",
+      "revision": "9d3aebb998fcf084086a3d1c60c31035fcfbf8e1",
+      "note": "A smaller community Qwen build for trying local inference. The Q4_K_M file is 2.7 GB before runtime overhead."
+    },
+    {
+      "repoId": "yetalabs/Kimi-K3.1-Pro-abliterated",
+      "family": "Kimi",
+      "format": "safetensors",
+      "downloads": 771,
+      "likes": 15,
+      "baseModel": "moonshotai/Kimi-K3.1-Pro",
+      "license": "other",
+      "revision": "0911ef0765f49d26dfa25bb0d071f29463f8000b",
+      "note": "An ungated community Kimi K3.1 Pro edit, with 96 weight shards. Its publisher reports 43/51 passes versus 44/51 for the original on its published Terminal-Bench 2.1 run."
+    },
+    {
+      "repoId": "mrfakename/DeepSeek-V4.1-Flash-1017-abliterated",
+      "family": "DeepSeek",
+      "format": "safetensors",
+      "downloads": 15928,
+      "likes": 67,
+      "baseModel": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+      "license": "mit",
+      "revision": "3243710ae2f4f90262503ca27191ec4a73250c5b",
+      "note": "Full 1017 checkpoint with FP8 and FP4 experts. The repository also contains an optional adapter; it is not part of the full checkpoint size."
+    },
+    {
+      "repoId": "s-zaizen/DeepSeek-V4.1-Flash-Abliterated",
+      "family": "DeepSeek",
+      "format": "safetensors",
+      "downloads": 1019,
+      "likes": 48,
+      "baseModel": "deepseek-ai/DeepSeek-V4.1-Flash",
+      "license": "mit",
+      "revision": "23da584e06e57ec43c896d286b44b822c9bb0ad6",
+      "note": "Full native-format checkpoint of the earlier V4.1 Flash release, not 1017. The publisher documents FP8 and MXFP4 storage."
+    },
+    {
+      "repoId": "dealignai/GLM-5.3-Flash-UNCENSORED-FP8",
+      "family": "GLM",
+      "format": "safetensors",
+      "downloads": 4550,
+      "likes": 205,
+      "baseModel": [
+        "zai-org/GLM-5.3-Flash"
+      ],
+      "license": "mit",
+      "revision": "d5822b068da8ddb301665b48c58718e6e18a2c3a",
+      "note": "Block FP8 GLM 5.3 Flash release for a compatible GPU runtime. This is a full copy of the advertised variant, not a GGUF quant or adapter."
+    },
+    {
+      "repoId": "AstoriasAI/GLM-5.3-Flash-Abliterated-MXFP4",
+      "family": "GLM",
+      "format": "safetensors",
+      "downloads": 29,
+      "likes": 3,
+      "access": "manual",
+      "baseModel": "zai-org/GLM-5.3-Flash",
+      "license": "mit",
+      "revision": "a555893101dacdc39e8ad4eb4681eb7755526948",
+      "note": "An MXFP4 plus FP8 GLM 5.3 Flash release. Hugging Face lists its weight shards, but files require publisher approval."
+    },
+    {
+      "repoId": "TheCluster/Gemma-4-26B-A4B-Heretic-MLX-mxfp4",
+      "family": "Gemma",
+      "format": "MLX",
+      "downloads": 223,
+      "likes": 3,
+      "baseModel": [
+        "coder3101/gemma-4-26B-A4B-it-heretic"
+      ],
+      "license": "apache-2.0",
+      "revision": "52ba0d39e884c99c4bc0b5bff0041116fff06a8f",
+      "note": "An MLX conversion of Coder3101's Gemma 4 Heretic checkpoint. The configuration lists MXFP4 plus higher-precision exceptions."
+    },
+    {
+      "repoId": "huihui-ai/Huihui-Qwen3.8-27B-abliterated",
+      "family": "Qwen",
+      "format": "safetensors",
+      "downloads": 211496,
+      "likes": 886,
+      "baseModel": [
+        "Qwen/Qwen3.8-27B"
+      ],
+      "license": "apache-2.0",
+      "revision": "739e3c5b89849f6c238ce1e5b70008612ae42cdd",
+      "note": "Huihui's source Qwen3.8-27B edit in safetensors. The Huihui GGUF and the lyf NInfer release are separate packages."
+    },
+    {
+      "repoId": "lyf/Qwen3.8-27B-Huihui-Abliterated-NInfer-NVFP4",
+      "family": "Qwen",
+      "format": "NInfer",
+      "downloads": 2386,
+      "likes": 22,
+      "baseModel": "huihui-ai/Huihui-Qwen3.8-27B-abliterated",
+      "license": "apache-2.0",
+      "revision": "f6d8f59befe3bc2f429eb3dea29807bc3f6c5861",
+      "note": "NInfer-specific package derived from the Huihui edit. It mixes FP8, NVFP4 and BF16 tensors; the .ninfer file is not a GGUF or a generic safetensors checkpoint."
+    },
+    {
+      "repoId": "huihui-ai/Huihui-DeepSeek-V4.1-Flash-1017-abliterated-GGUF",
+      "family": "DeepSeek",
+      "downloads": 200241,
+      "likes": 306,
+      "format": "GGUF",
+      "baseModel": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+      "license": "mit",
+      "revision": "73fa239749dfc09e847ea5e1149626d064224d92",
+      "note": "GGUF builds based on 1017. The publisher distinguishes complete builds from patches for Unsloth quants; check the folder before downloading."
+    },
+    {
+      "repoId": "apetersson/DeepSeek-V4.1-Flash-1017-Abliterated-MLX",
+      "family": "DeepSeek",
+      "downloads": 14756,
+      "likes": 42,
+      "format": "MLX",
+      "baseModel": [
+        "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+        "pqhaz/DeepSeek-V4.1-Flash-1017-heretic"
+      ],
+      "license": "mit",
+      "revision": "48969b50dcd7de17d0598beb6a8e5cb80fee2f4a",
+      "note": "A mixed-precision Apple Silicon build of 1017. The publisher documents a 256 GiB Mac configuration; MLX support doesn't imply it fits on a typical laptop."
+    },
+    {
+      "repoId": "bigfat/DeepSeek-V4.1-Flash-Abliterated-GGUF",
+      "family": "DeepSeek",
+      "downloads": 44563,
+      "likes": 1,
+      "format": "GGUF",
+      "baseModel": "s-zaizen/DeepSeek-V4.1-Flash-Abliterated",
+      "license": "mit",
+      "revision": "f1e347bb905462eefeedfb4dd35011bac36c10e9",
+      "note": "A GGUF for the earlier V4.1 Flash release. The publisher specifies the ds4 runtime; the GGUF extension alone doesn't guarantee llama.cpp or Ollama compatibility."
+    },
+    {
+      "repoId": "coder3101/gemma-4-26B-A4B-it-heretic",
+      "family": "Gemma",
+      "downloads": 1291,
+      "likes": 112,
+      "format": "safetensors",
+      "baseModel": [
+        "google/gemma-4-26B-A4B-it"
+      ],
+      "license": "apache-2.0",
+      "revision": "e6d09d5c434a5e91326ce9d779786a91e7aaae35",
+      "note": "A Heretic edit of Google's instruction-tuned Gemma 4 26B A4B release. The file tree contains the safetensors checkpoint, not a GGUF."
+    },
+    {
+      "repoId": "SC117/gemma-4-26B-A4B-it-qat-heretic-GGUF",
+      "family": "Gemma",
+      "downloads": 17245,
+      "likes": 49,
+      "format": "GGUF",
+      "baseModel": [
+        "coder3101/gemma-4-26B-A4B-it-qat-q4_0-unquantized-heretic",
+        "google/gemma-4-26B-A4B-it-qat-q4_0-unquantized"
+      ],
+      "license": "apache-2.0",
+      "revision": "e6759b29958180a998f62f991e4c741fe9b4d452",
+      "note": "GGUF files from the quantization-aware-trained branch. The publisher lists a roughly 14 GB 4-bit file and a separate vision projector; file size isn't total runtime memory."
+    },
+    {
+      "repoId": "huihui-ai/Huihui-Qwen3.8-27B-abliterated-GGUF",
+      "family": "Qwen",
+      "downloads": 4557382,
+      "likes": 2618,
+      "format": "GGUF",
+      "baseModel": [
+        "Qwen/Qwen3.8-27B"
+      ],
+      "license": "apache-2.0",
+      "revision": "c4b90228246aef7ecc6cb2be9d80575a911a0f3a"
+    },
+    {
+      "repoId": "SC117/Qwen3.8-Flash-Next-GSQ-RCO-abliterated-GGUF",
+      "family": "Qwen",
+      "downloads": 3749054,
+      "likes": 1060,
+      "format": "GGUF",
+      "baseModel": "ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF",
+      "license": "apache-2.0",
+      "revision": "90a3350cd800ec1fe0d1660a38414ad9e985782f"
+    },
+    {
+      "repoId": "huihui-ai/Huihui-Qwen3.6-35B-A3B-abliterated-MTP-GGUF",
+      "family": "Qwen",
+      "downloads": 715503,
+      "likes": 161,
+      "format": "GGUF",
+      "baseModel": [
+        "Qwen/Qwen3.6-35B-A3B"
+      ],
+      "license": "apache-2.0",
+      "revision": "1fbb5305060b5365c84879612a619d0d2c0b137a"
+    },
+    {
+      "repoId": "agentionai/Qwen3.8-Flash-Next-Gyro-abliterated-Huihui-GGUF",
+      "family": "Qwen",
+      "downloads": 1384137,
+      "likes": 100,
+      "format": "GGUF",
+      "baseModel": [
+        "huihui-ai/Huihui-Qwen3.8-Flash-Next-abliterated",
+        "huihui-ai/Huihui-Qwen3.8-Flash-Next-abliterated-v2-GGUF"
+      ],
+      "license": "other",
+      "revision": "f184ca4a172dcb79a9ad4decd19881a9a9605f4c"
+    },
+    {
+      "repoId": "0bserverx/Qwen3.8-27B-Heretic-Abliterated-Uncensored-GGUF",
+      "family": "Qwen",
+      "downloads": 1427991,
+      "likes": 978,
+      "format": "GGUF",
+      "baseModel": [
+        "Qwen/Qwen3.8-27B"
+      ],
+      "license": "apache-2.0",
+      "revision": "ab8d7bd81d03117501e4da60cccdff4c80f0eea0"
+    },
+    {
+      "repoId": "huihui-ai/Huihui-Qwen3.8-Flash-Next-abliterated-v2-GGUF",
+      "family": "Qwen",
+      "downloads": 1327908,
+      "likes": 346,
+      "format": "GGUF",
+      "baseModel": [
+        "Qwen/Qwen3.8-Flash-Next"
+      ],
+      "license": "other",
+      "revision": "cbc7fba13f1939ac3fa42b18d77ccf43847d74ef"
+    },
+    {
+      "repoId": "huihui-ai/Huihui-DeepSeek-V4-Flash-abliterated-ds4-GGUF",
+      "family": "DeepSeek",
+      "downloads": 903880,
+      "likes": 171,
+      "format": "GGUF",
+      "baseModel": [
+        "deepseek-ai/DeepSeek-V4-Flash"
+      ],
+      "license": "mit",
+      "revision": "f06f59bce3c36b3282b75c9fe2621c83c9399d10"
+    },
+    {
+      "repoId": "Kujira/Underdog-Saluki-27B-1.0-MTP-Abliterated-GGUF",
+      "family": "Other",
+      "downloads": 623772,
+      "likes": 70,
+      "format": "GGUF",
+      "baseModel": [
+        "Kujira/Underdog-Saluki-27B-1.0-MTP-GGUF",
+        "ConwayResearch/Underdog-Saluki-27B-1.0"
+      ],
+      "license": "apache-2.0",
+      "revision": "c1d826d73831efcb819d9d64c625f0fab56ae8fc"
+    },
+    {
+      "repoId": "mradermacher/Huihui-Qwen3.5-9B-abliterated-GGUF",
+      "family": "Qwen",
+      "downloads": 444362,
+      "likes": 107,
+      "format": "GGUF",
+      "baseModel": "huihui-ai/Huihui-Qwen3.5-9B-abliterated",
+      "license": "apache-2.0",
+      "revision": "419ca34f424adbd9276c09e0271cb6b718e8da1d"
+    },
+    {
+      "repoId": "prem-research/DeepSeek-V4-Flash-0731-abliterated",
+      "family": "DeepSeek",
+      "downloads": 384609,
+      "likes": 11,
+      "format": "safetensors",
+      "baseModel": "deepseek-ai/DeepSeek-V4-Flash-0731",
+      "license": "mit",
+      "revision": "457210de3a9d27d8142407cd0dac7b6ed6ad9325"
+    },
+    {
+      "repoId": "huihui-ai/Huihui-DeepSeek-V4-Flash-0731-abliterated-GGUF",
+      "family": "DeepSeek",
+      "downloads": 209998,
+      "likes": 250,
+      "format": "GGUF",
+      "baseModel": [
+        "deepseek-ai/DeepSeek-V4-Flash-0731"
+      ],
+      "license": "mit",
+      "revision": "a8dfba9c1e43bdf324ee2c7787ed01c70975ffb4"
+    },
+    {
+      "repoId": "AEON-7/supergemma4-26b-abliterated-multimodal-nvfp4",
+      "family": "Gemma",
+      "downloads": 194044,
+      "likes": 6,
+      "format": "NVFP4",
+      "baseModel": "Jiunsong/supergemma4-26b-abliterated-multimodal",
+      "license": "gemma",
+      "revision": "5b89b15d265a4aaef6bc2f9e474ff0601d3e342b"
+    },
+    {
+      "repoId": "routerhub/kimi-k3.1-pro-abliterated",
+      "family": "Kimi",
+      "downloads": 30,
+      "likes": 17,
+      "format": "Config only",
+      "access": "auto",
+      "note": "The pinned file tree lists configuration and code, but no downloadable weight shards. Choose one of the other Kimi releases for weights.",
+      "baseModel": [
+        "moonshotai/Kimi-K3.1-PRO"
+      ],
+      "license": "other",
+      "revision": "b8f8e0f683fb6f48b29a4d8b2322b64a9a6dfe6b"
+    },
+    {
+      "repoId": "audnai/penclaw-Kimi-K3.1-pro-unrestricted",
+      "family": "Kimi",
+      "downloads": 1494,
+      "likes": 349,
+      "format": "safetensors",
+      "access": "manual",
+      "baseModel": "moonshotai/Kimi-K3.1-Pro",
+      "license": "other",
+      "revision": "781d40495beb276fc52d0afd470a5aad1fd5d1bf"
+    },
+    {
+      "repoId": "lyber-ai/Kimi-K3.1-Pro-UNCENSORED-MXFP4",
+      "family": "Kimi",
+      "downloads": 363,
+      "likes": 65,
+      "format": "MXFP4",
+      "access": "manual",
+      "baseModel": "moonshotai/Kimi-K3.1-Pro",
+      "license": "other",
+      "revision": "6194fda9590f279eafb6e4c171102bd626c67921"
+    },
+    {
+      "repoId": "audnai/penclaw-GLM-5.3-abliterated",
+      "family": "GLM",
+      "downloads": 1731,
+      "likes": 596,
+      "format": null,
+      "license": "other",
+      "revision": "027ae98a6f9dc37093b26759d7b8dbbfed9a97f8",
+      "access": "manual"
+    },
+    {
+      "repoId": "huihui-ai/Huihui-GLM-5.3-abliterated-GGUF",
+      "family": "GLM",
+      "downloads": 42699,
+      "likes": 82,
+      "format": "GGUF",
+      "license": "mit",
+      "baseModel": "zai-org/GLM-5.3",
+      "revision": "d91866dea60cef8f1ecbf14619c6b28b965f6cbb"
+    },
+    {
+      "repoId": "huihui-ai/Huihui-GLM-5.3-Flash-abliterated-GGUF",
+      "family": "GLM",
+      "downloads": 200209,
+      "likes": 492,
+      "format": "GGUF",
+      "license": "mit",
+      "baseModel": [
+        "zai-org/GLM-5.3-Flash"
+      ],
+      "revision": "c43a994637c10f5c376b7a471b3afc7663f80b9b"
+    },
+    {
+      "repoId": "grant-ai/GLM-5.3-Flash-Abliterated-MLX-4bit",
+      "family": "GLM",
+      "downloads": 2195,
+      "likes": 11,
+      "format": "MLX 4-bit",
+      "license": "mit",
+      "baseModel": [
+        "zai-org/GLM-5.3-Flash",
+        "Blackfrost-Research/GLM-5.3-Flash-DERISKED-BF16"
+      ],
+      "revision": "cbf4e8bd80e9227aa0a60c19b550bef6b390c04c"
+    }
+  ]
+}

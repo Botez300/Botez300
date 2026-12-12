@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="258" viewBox="0 0 720 258" role="img" aria-labelledby="title desc">
+  <title id="title">Kimi vs DeepSeek 1017, first pass</title>
+  <desc id="desc">Estimated cost and output tokens reported by the API. Retries excluded.</desc>
+  <rect x="1" y="1" width="718" height="256" rx="16" fill="#101a2f" stroke="#364766"/>
+  <g font-family="system-ui, sans-serif" fill="#f2f5ff">
+    <text x="24" y="29" font-size="12" letter-spacing="2" font-weight="700" fill="#a7b5d0">FIRST PASS</text>
+    <text x="696" y="29" text-anchor="end" font-size="13" fill="#a7b5d0">8 requests each · 1,500-token cap</text>
+    <path d="M24 44H696M360 63V210" stroke="#364766"/>
+    <text x="24" y="82" font-size="21" font-weight="700">Estimated API cost</text>
+    <text x="24" y="122" font-size="15" fill="#d4def2">Kimi K3.1 Pro</text>
+    <text x="342" y="122" text-anchor="end" font-size="20" font-weight="700">$0.0175</text>
+    <rect x="24" y="135" width="318" height="8" rx="4" fill="#293856"/>
+    <rect x="24" y="135" width="318.0" height="8" rx="4" fill="#a9baff"/>
+    <text x="24" y="179" font-size="15" fill="#d4def2">DeepSeek 1017</text>
+    <text x="342" y="179" text-anchor="end" font-size="20" font-weight="700">$0.0080</text>
+    <rect x="24" y="192" width="318" height="8" rx="4" fill="#293856"/>
+    <rect x="24" y="192" width="145.3" height="8" rx="4" fill="#65e5c2"/>
+    <text x="378" y="82" font-size="21" font-weight="700">Output tokens</text>
+    <text x="378" y="122" font-size="15" fill="#d4def2">Kimi K3.1 Pro</text>
+    <text x="696" y="122" text-anchor="end" font-size="20" font-weight="700">5,652</text>
+    <rect x="378" y="135" width="318" height="8" rx="4" fill="#293856"/>
+    <rect x="378" y="135" width="287.9" height="8" rx="4" fill="#a9baff"/>
+    <text x="378" y="179" font-size="15" fill="#d4def2">DeepSeek 1017</text>
+    <text x="696" y="179" text-anchor="end" font-size="20" font-weight="700">6,242</text>
+    <rect x="378" y="192" width="318" height="8" rx="4" fill="#293856"/>
+    <rect x="378" y="192" width="318.0" height="8" rx="4" fill="#65e5c2"/>
+    <path d="M24 219H696" stroke="#364766"/>
+    <text x="24" y="242" font-size="13" fill="#a7b5d0">DeepSeek returned one blank reply. Retries are not included.</text>
+  </g>
+</svg>

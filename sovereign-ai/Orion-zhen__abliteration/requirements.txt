@@ -1,0 +1,9 @@
+accelerate
+bitsandbytes
+datasets
+huggingface-hub
+pandas
+torch
+tqdm
+transformers
+matplotlib

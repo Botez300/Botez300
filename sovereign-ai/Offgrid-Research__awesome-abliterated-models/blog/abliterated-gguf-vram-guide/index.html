@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Abliterated GGUFs for 8, 12, 16, or 24 GB VRAM | Offgrid Research</title>
+  <meta name="description" content="Four revision-pinned abliterated Qwen GGUF downloads for 8, 12, 16, or 24 GB of VRAM, with exact file choices and what to check for a local fit.">
+  <link rel="canonical" href="@@SITE@@/abliterated-gguf-vram-guide/">
+  <link rel="icon" href="../assets/offgrid-research-mark.png">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <header class="bar wrap">
+    <a class="brand" href="../"><img src="../assets/offgrid-research-mark.png" width="36" height="36" alt=""> Offgrid Research</a>
+    <nav aria-label="Main"><a href="@@REPO@@">GitHub</a> <a href="@@FILES@@/MODELS.md">Model index</a></nav>
+  </header>
+  <main class="wrap">
+    <article class="story">
+      <p class="label">Local models</p>
+      <h1>Abliterated GGUFs to try with 8, 12, 16, or 24 GB of VRAM</h1>
+      <p class="lead">Start with a 4B or 9B Qwen build on a smaller GPU. For 16 or 24 GB, compare two quantizations of the same 27B Heretic build before downloading.</p>
+      <p class="byline">Offgrid Research</p>
+      <h2>Four files worth checking</h2>
+      <div class="table-wrap" tabindex="0" role="region" aria-label="GGUF download examples">
+        <table>
+          <thead><tr><th scope="col">VRAM</th><th scope="col">Pinned GGUF file</th><th scope="col">Download</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">8 GB</th><td><a href="https://huggingface.co/mradermacher/Huihui-Qwen3.5-4B-abliterated-GGUF/blob/9d3aebb998fcf084086a3d1c60c31035fcfbf8e1/Huihui-Qwen3.5-4B-abliterated.Q4_K_M.gguf">Qwen3.5 4B Q4_K_M</a></td><td>2.7 GB</td></tr>
+            <tr><th scope="row">12 GB</th><td><a href="https://huggingface.co/mradermacher/Huihui-Qwen3.5-9B-abliterated-GGUF/blob/419ca34f424adbd9276c09e0271cb6b718e8da1d/Huihui-Qwen3.5-9B-abliterated.Q4_K_M.gguf">Qwen3.5 9B Q4_K_M</a></td><td>5.6 GB</td></tr>
+            <tr><th scope="row">16 GB</th><td><a href="https://huggingface.co/0bserverx/Qwen3.8-27B-Heretic-Abliterated-Uncensored-GGUF/blob/ab8d7bd81d03117501e4da60cccdff4c80f0eea0/RVN-Q3_K_S-multilingual.gguf">Qwen3.8 27B Heretic Q3_K_S</a></td><td>12.1 GB</td></tr>
+            <tr><th scope="row">24 GB</th><td><a href="https://huggingface.co/0bserverx/Qwen3.8-27B-Heretic-Abliterated-Uncensored-GGUF/blob/ab8d7bd81d03117501e4da60cccdff4c80f0eea0/RVN-Q4_K_M-multilingual.gguf">Qwen3.8 27B Heretic Q4_K_M</a></td><td>16.5 GB</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>These are pinned weight sizes, not measured VRAM requirements. The <a href="https://huggingface.co/0bserverx/Qwen3.8-27B-Heretic-Abliterated-Uncensored-GGUF">27B publisher</a> gives different suggestions for 16 and 24 GB. Check your runtime’s support for the model architecture, start with a short context, and watch peak memory before extending it.</p>
+      <h2>Download one quant, not the whole repo</h2>
+      <p>Each row above links to a single file. When a different build splits a quant across numbered shards, get every shard of that quant and skip the other quants. A visual projector can be a separate file; check the model card if you want image input.</p>
+      <h2>Leave room for your context</h2>
+      <p>Weights aren’t the only memory cost. The context cache and runtime buffers need room too. If the smaller quant is the only one that leaves room for the context you actually use, start there. You can compare output quality on your own prompts before downloading the larger variant.</p>
+      <p><a href="@@FILES@@/CHECKPOINTS.md#download-size-by-build">Compare more pinned GGUF, MLX and other downloads</a> · <a href="@@FILES@@/docs/04-running-models-locally.md">Local runtime guide</a></p>
+    </article>
+  </main>
+  <footer class="wrap"><a href="../">All research notes</a> · <a href="../kimi-vs-deepseek-1017-api-test/">Kimi vs DeepSeek API test</a></footer>
+</body>
+</html>
