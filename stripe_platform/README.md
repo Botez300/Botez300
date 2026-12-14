@@ -20,6 +20,7 @@ fee on each payment. Built with Flask and `stripe` 17.1.0 (API version
 | Payment state | **Webhooks**: three endpoints, signatures verified, events deduplicated | Fulfilment happens in the webhook, never on the success page. |
 
 Not covered yet (decide before launch):
+- **Password reset and email verification**: see the API section.
 - **Stripe Tax**: if you or your businesses must collect US sales tax, set up Stripe Tax and its registrations *before* turning on `automatic_tax`. Without an active registration, Stripe collects no tax and raises no error. See https://docs.stripe.com/billing/taxes/collect-taxes.
 - **Usage-based pricing**: if you add it later, Stripe recommends Metronome.
 
@@ -32,7 +33,7 @@ Not covered yet (decide before launch):
    pip install -r stripe_platform/requirements.txt
    cp stripe_platform/.env.example .env   # fill in, never commit
    python -m stripe_platform.setup_catalog   # creates the SaaS plans (safe to re-run)
-   python -m stripe_platform.app             # http://localhost:4242
+   python -m stripe_platform.app             # http://localhost:4242 (SECURE_COOKIES=false locally)
    ```
 4. **Webhook endpoints** (Dashboard → Developers → Webhooks). Each has its own signing secret:
 
@@ -49,19 +50,34 @@ Not covered yet (decide before launch):
 
 ## API
 
-| Route | What it does |
-|---|---|
-| `POST /businesses` `{name, email}` | Creates the v2 connected account |
-| `GET /businesses/<id>/onboarding` | Redirects to a fresh onboarding link (also the refresh URL) |
-| `GET /businesses/<id>/onboarding/return` | Re-checks the `card_payments` status |
-| `POST /businesses/<id>/account_session` | Client secret for Connect embedded components |
-| `GET /businesses/<id>/billing` | SaaS subscription status and plans |
-| `POST /businesses/<id>/billing/checkout` `{plan}` | Checkout for your SaaS plan |
-| `POST /businesses/<id>/billing/portal` | Customer Portal for the business |
-| `POST /businesses/<id>/products` `{name, unit_amount, interval?}` | Adds a product on the business's account |
-| `POST /businesses/<id>/checkout` `{price_id, quantity?}` | Checkout for that business's customer (409 until the business is onboarded) |
+Platform users (people who run businesses) sign in with email and password.
+The login lives in a signed, `HttpOnly`, `SameSite=Lax` session cookie, sent
+over HTTPS only unless `SECURE_COOKIES=false`. Every `/businesses/<id>` route
+checks that the signed-in user owns `<id>`, and returns 404 for anyone else's
+business so its ID isn't confirmed. POST requests must be JSON and, if the
+browser sends an `Origin` header, come from `APP_BASE_URL`; this blocks
+cross-site request forgery.
 
-**These routes have no authentication.** Put them behind your login and check that the user owns `<id>`.
+| Route | Who | What it does |
+|---|---|---|
+| `POST /auth/register` `{email, password}` | anyone | Creates a user (password at least 12 characters, hashed with scrypt) and signs them in |
+| `POST /auth/login` `{email, password}` | anyone | Signs in; 5 failures per 15 minutes from one address returns 429 |
+| `POST /auth/logout` | anyone | Signs out |
+| `GET /auth/me` | signed in | Current user and their businesses |
+| `POST /businesses` `{name, email?}` | signed in | Creates the v2 connected account, owned by you (email defaults to yours) |
+| `GET /businesses/<id>/onboarding` | owner | Redirects to a fresh onboarding link (also the refresh URL) |
+| `GET /businesses/<id>/onboarding/return` | owner | Re-checks the `card_payments` status |
+| `POST /businesses/<id>/account_session` | owner | Client secret for Connect embedded components |
+| `GET /businesses/<id>/billing` | owner | SaaS subscription status and plans |
+| `POST /businesses/<id>/billing/checkout` `{plan}` | owner | Checkout for your SaaS plan |
+| `POST /businesses/<id>/billing/portal` | owner | Customer Portal for the business |
+| `POST /businesses/<id>/products` `{name, unit_amount, interval?}` | owner | Adds a product on the business's account |
+| `POST /stores/<id>/checkout` `{price_id, quantity?}` | anyone | Checkout for that business's customers. Only that business's active prices work, and it returns 409 until the business is onboarded |
+| `/webhooks/*` | Stripe | Verified by signature, not by session |
+
+Production notes:
+- The login throttle is kept in memory. With more than one app process, move it to a shared store such as Redis, or rate-limit at your proxy.
+- No password reset or email verification yet. Add both before launch, or swap this module for your identity provider (Auth0, Cognito, Clerk...). `auth.py` is the only file that needs to change.
 
 ## Tests
 
@@ -73,7 +89,7 @@ The Stripe API is mocked, and webhook signature checks are real.
 
 ## Before going live
 
-- Live restricted key, kept in a secrets vault; separate keys per environment; IP access policy on the key.
+- Live restricted key and `SESSION_SECRET`, kept in a secrets vault; separate keys per environment; IP access policy on the key.
 - Live webhook endpoints and signing secrets.
 - Set `PLATFORM_FEE_PERCENT`. If it's under about 4%, account for Stripe's processing fees in your pricing.
 - Add a CSP header that allows `https://*.stripe.com` in `script-src`, `frame-src` and `connect-src` on pages that load Stripe.js.

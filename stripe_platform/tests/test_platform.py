@@ -18,6 +18,7 @@ from stripe_platform.store import Store
 from stripe_platform.stripe_service import StripeService
 
 SECRET, CONNECT_SECRET, THIN_SECRET = "whsec_platform", "whsec_connect", "whsec_thin"
+PASSWORD = "correct horse battery staple"
 
 
 def ns(**kw):
@@ -43,7 +44,9 @@ def event(etype, obj, account=None, event_id=None):
     return json.dumps(data)
 
 
-class PlatformTest(unittest.TestCase):
+class Fixture(unittest.TestCase):
+    """Signed-in owner of one business (acct_1); Stripe calls mocked per test."""
+
     def setUp(self):
         fd, self.db = tempfile.mkstemp(suffix=".sqlite3")
         os.close(fd)
@@ -52,12 +55,16 @@ class PlatformTest(unittest.TestCase):
             connect_webhook_secret=CONNECT_SECRET, thin_webhook_secret=THIN_SECRET,
             base_url="https://platform.example", platform_fee_percent=2.5,
             saas_price_lookup_keys=("pro_monthly",), database_path=self.db,
+            session_secret="s" * 64, secure_cookies=False,
         )
         self.client = stripe.StripeClient("sk_test_dummy")
         self.service = StripeService(self.client, self.settings)
         self.store = Store(self.db)
         self.app = create_app(self.settings, self.service, self.store).test_client()
-        self.biz_id = self.store.create_business("Acme", "a@example.com", "acct_1", "restricted")
+        self.app.post("/auth/register", json={"email": "owner@example.com", "password": PASSWORD})
+        self.owner_id = self.store.get_user_by_email("owner@example.com")["id"]
+        self.biz_id = self.store.create_business(
+            self.owner_id, "Acme", "a@example.com", "acct_1", "restricted")
 
     def tearDown(self):
         os.remove(self.db)
@@ -67,6 +74,9 @@ class PlatformTest(unittest.TestCase):
                              headers={"Stripe-Signature": sign(payload, secret),
                                       "Content-Type": "application/json"})
 
+
+
+class PlatformTest(Fixture):
     # ---- Connect ---------------------------------------------------------
 
     def test_create_business_uses_accounts_v2_saas_defaults(self):
@@ -97,17 +107,17 @@ class PlatformTest(unittest.TestCase):
     def test_seller_checkout_blocked_until_card_payments_active(self):
         with mock.patch.object(self.service, "retrieve_account",
                                return_value=merchant_account("acct_1", "restricted")):
-            res = self.app.post(f"/businesses/{self.biz_id}/checkout", json={"price_id": "price_1"})
+            res = self.app.post(f"/stores/{self.biz_id}/checkout", json={"price_id": "price_1"})
         self.assertEqual(res.status_code, 409)
 
     def test_one_time_checkout_takes_application_fee_on_connected_account(self):
-        price = ns(id="price_1", unit_amount=2000, recurring=None)
+        price = ns(id="price_1", unit_amount=2000, recurring=None, active=True)
         with mock.patch.object(self.service, "retrieve_account",
                                return_value=merchant_account("acct_1", "active")), \
              mock.patch.object(self.client.v1.prices, "retrieve", return_value=price), \
              mock.patch.object(self.client.v1.checkout.sessions, "create",
                                return_value=ns(url="https://checkout.stripe.com/x")) as create:
-            res = self.app.post(f"/businesses/{self.biz_id}/checkout",
+            res = self.app.post(f"/stores/{self.biz_id}/checkout",
                                 json={"price_id": "price_1", "quantity": 2})
         self.assertEqual(res.status_code, 200)
         params, opts = create.call_args.args
@@ -117,13 +127,13 @@ class PlatformTest(unittest.TestCase):
         self.assertNotIn("payment_method_types", params)
 
     def test_recurring_checkout_uses_application_fee_percent(self):
-        price = ns(id="price_2", unit_amount=1500, recurring=ns(interval="month"))
+        price = ns(id="price_2", unit_amount=1500, recurring=ns(interval="month"), active=True)
         with mock.patch.object(self.service, "retrieve_account",
                                return_value=merchant_account("acct_1", "active")), \
              mock.patch.object(self.client.v1.prices, "retrieve", return_value=price), \
              mock.patch.object(self.client.v1.checkout.sessions, "create",
                                return_value=ns(url="https://checkout.stripe.com/y")) as create:
-            self.app.post(f"/businesses/{self.biz_id}/checkout", json={"price_id": "price_2"})
+            self.app.post(f"/stores/{self.biz_id}/checkout", json={"price_id": "price_2"})
         params = create.call_args.args[0]
         self.assertEqual(params["mode"], "subscription")
         self.assertEqual(params["subscription_data"], {"application_fee_percent": 2.5})
@@ -204,6 +214,113 @@ class PlatformTest(unittest.TestCase):
             res = self.post_webhook("/webhooks/stripe/v2", payload, THIN_SECRET)
         self.assertEqual(res.status_code, 200)
         self.assertEqual(self.store.get_business(self.biz_id)["card_payments_status"], "active")
+
+
+class AuthTest(Fixture):
+    """Who may call what."""
+
+    def other_user_client(self):
+        other = create_app(self.settings, self.service, self.store).test_client()
+        res = other.post("/auth/register", json={"email": "mallory@example.com", "password": PASSWORD})
+        self.assertEqual(res.status_code, 201)
+        return other
+
+    def test_business_routes_require_sign_in(self):
+        anon = create_app(self.settings, self.service, self.store).test_client()
+        routes = [("post", "/businesses"), ("get", f"/businesses/{self.biz_id}/onboarding"),
+                  ("get", f"/businesses/{self.biz_id}/onboarding/return"),
+                  ("post", f"/businesses/{self.biz_id}/account_session"),
+                  ("get", f"/businesses/{self.biz_id}/billing"),
+                  ("post", f"/businesses/{self.biz_id}/billing/checkout"),
+                  ("post", f"/businesses/{self.biz_id}/billing/portal"),
+                  ("post", f"/businesses/{self.biz_id}/products"), ("get", "/auth/me")]
+        for method, path in routes:
+            kwargs = {"json": {}} if method == "post" else {}
+            with self.subTest(path=path):
+                self.assertEqual(getattr(anon, method)(path, **kwargs).status_code, 401)
+
+    def test_other_users_business_is_not_found(self):
+        other = self.other_user_client()
+        with mock.patch.object(self.client.v1.account_sessions, "create") as create:
+            res = other.post(f"/businesses/{self.biz_id}/account_session", json={})
+        self.assertEqual(res.status_code, 404)
+        create.assert_not_called()
+
+    def test_owner_sees_only_own_businesses(self):
+        other = self.other_user_client()
+        self.assertEqual(other.get("/auth/me").json["businesses"], [])
+        mine = self.app.get("/auth/me").json["businesses"]
+        self.assertEqual([b["id"] for b in mine], [self.biz_id])
+
+    def test_new_business_belongs_to_creator(self):
+        with mock.patch.object(self.client.v2.core.accounts, "create",
+                               return_value=merchant_account("acct_x", "restricted")) as create:
+            res = self.app.post("/businesses", json={"name": "Shop"})
+        self.assertEqual(res.status_code, 201)
+        self.assertEqual(create.call_args.args[0]["contact_email"], "owner@example.com")
+        self.assertEqual(self.store.get_business(res.json["business_id"])["owner_user_id"], self.owner_id)
+
+    def test_logout_ends_session(self):
+        self.assertEqual(self.app.post("/auth/logout", json={}).status_code, 204)
+        self.assertEqual(self.app.get("/auth/me").status_code, 401)
+
+    def test_login_wrong_password_and_throttle(self):
+        anon = create_app(self.settings, self.service, self.store).test_client()
+        for _ in range(5):
+            res = anon.post("/auth/login", json={"email": "owner@example.com", "password": "nope-nope-nope"})
+            self.assertEqual(res.status_code, 401)
+        res = anon.post("/auth/login", json={"email": "owner@example.com", "password": PASSWORD})
+        self.assertEqual(res.status_code, 429)
+
+    def test_login_success_case_insensitive_email(self):
+        anon = create_app(self.settings, self.service, self.store).test_client()
+        res = anon.post("/auth/login", json={"email": "Owner@Example.com", "password": PASSWORD})
+        self.assertEqual(res.status_code, 200)
+        self.assertEqual(anon.get("/auth/me").status_code, 200)
+
+    def test_register_rules(self):
+        anon = create_app(self.settings, self.service, self.store).test_client()
+        self.assertEqual(anon.post("/auth/register", json={"email": "x@example.com", "password": "short"}).status_code, 400)
+        self.assertEqual(anon.post("/auth/register", json={"email": "OWNER@example.com", "password": PASSWORD}).status_code, 409)
+        self.assertTrue(self.store.get_user_by_email("owner@example.com")["password_hash"].startswith("scrypt:"))
+
+    def test_cross_site_and_non_json_posts_refused(self):
+        res = self.app.post("/businesses", json={"name": "X"}, headers={"Origin": "https://evil.example"})
+        self.assertEqual(res.status_code, 403)
+        res = self.app.post("/businesses", data="name=X", content_type="application/x-www-form-urlencoded")
+        self.assertEqual(res.status_code, 415)
+
+    def test_session_cookie_flags(self):
+        settings = Settings(**{**self.settings.__dict__, "secure_cookies": True})
+        app = create_app(settings, self.service, self.store).test_client()
+        res = app.post("/auth/login", json={"email": "owner@example.com", "password": PASSWORD})
+        cookie = res.headers["Set-Cookie"]
+        for flag in ("HttpOnly", "Secure", "SameSite=Lax"):
+            self.assertIn(flag, cookie)
+
+    def test_missing_session_secret_refuses_to_start(self):
+        settings = Settings(**{**self.settings.__dict__, "session_secret": ""})
+        with self.assertRaises(RuntimeError):
+            create_app(settings, self.service, self.store)
+
+    def test_store_checkout_is_public_but_validates_input(self):
+        anon = create_app(self.settings, self.service, self.store).test_client()
+        self.assertEqual(anon.post(f"/stores/{self.biz_id}/checkout",
+                                   json={"price_id": "price_1", "quantity": 0}).status_code, 400)
+        self.assertEqual(anon.post("/stores/999/checkout", json={"price_id": "price_1"}).status_code, 404)
+        archived = ns(id="price_1", unit_amount=100, recurring=None, active=False)
+        with mock.patch.object(self.service, "retrieve_account",
+                               return_value=merchant_account("acct_1", "active")), \
+             mock.patch.object(self.client.v1.prices, "retrieve", return_value=archived):
+            res = anon.post(f"/stores/{self.biz_id}/checkout", json={"price_id": "price_1"})
+        self.assertEqual(res.status_code, 404)
+
+    def test_webhooks_need_no_session(self):
+        anon = create_app(self.settings, self.service, self.store).test_client()
+        payload = event("charge.refunded", {"id": "ch_1", "object": "charge"})
+        res = anon.post("/webhooks/stripe", data=payload,
+                        headers={"Stripe-Signature": sign(payload, SECRET)})
+        self.assertEqual(res.status_code, 200)
 
 
 if __name__ == "__main__":

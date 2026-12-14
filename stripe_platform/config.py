@@ -25,6 +25,10 @@ class Settings:
     # Lookup keys of your own SaaS plan Prices (created on the platform account).
     saas_price_lookup_keys: tuple
     database_path: str
+    # Signs the login session cookie. Long random value, kept in your secrets vault.
+    session_secret: str
+    # Send the session cookie over HTTPS only. Turn off only for local http testing.
+    secure_cookies: bool
 
 
 def load_settings() -> Settings:
@@ -40,4 +44,6 @@ def load_settings() -> Settings:
         platform_fee_percent=float(os.environ.get("PLATFORM_FEE_PERCENT", "2.5")),
         saas_price_lookup_keys=tuple(k.strip() for k in keys.split(",") if k.strip()),
         database_path=os.environ.get("DATABASE_PATH", "stripe_platform.sqlite3"),
+        session_secret=os.environ.get("SESSION_SECRET", ""),
+        secure_cookies=os.environ.get("SECURE_COOKIES", "true").lower() != "false",
     )

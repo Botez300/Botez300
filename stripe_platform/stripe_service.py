@@ -27,6 +27,10 @@ class NotReadyForPayments(Exception):
     """The connected account cannot take card payments yet."""
 
 
+class UnknownPrice(Exception):
+    """The price doesn't exist on this business's account, or is archived."""
+
+
 def make_client(secret_key: str) -> stripe.StripeClient:
     if not secret_key:
         raise RuntimeError("STRIPE_SECRET_KEY is not set")
@@ -168,7 +172,12 @@ class StripeService:
         """
         self.ensure_can_take_payments(account_id)
         opts = {"stripe_account": account_id}
-        price = self.client.v1.prices.retrieve(price_id, None, opts)
+        try:
+            price = self.client.v1.prices.retrieve(price_id, None, opts)
+        except stripe.InvalidRequestError as exc:
+            raise UnknownPrice(price_id) from exc
+        if not price.active:
+            raise UnknownPrice(price_id)
         base = self.settings.base_url
         params = {
             "line_items": [{"price": price_id, "quantity": quantity}],

@@ -8,8 +8,14 @@ import sqlite3
 import threading
 
 SCHEMA = """
+CREATE TABLE IF NOT EXISTS users (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    email TEXT NOT NULL UNIQUE COLLATE NOCASE,
+    password_hash TEXT NOT NULL
+);
 CREATE TABLE IF NOT EXISTS businesses (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
+    owner_user_id INTEGER NOT NULL REFERENCES users(id),
     name TEXT NOT NULL,
     email TEXT NOT NULL,
     stripe_account_id TEXT UNIQUE,
@@ -70,13 +76,45 @@ class Store:
         )
         return cur.rowcount == 1
 
-    def create_business(self, name, email, stripe_account_id, card_payments_status):
+    # ---- Users ----------------------------------------------------------
+
+    def create_user(self, email, password_hash):
+        """Return the new user's id, or None if the email is already taken."""
+        try:
+            return self._exec(
+                "INSERT INTO users (email, password_hash) VALUES (?, ?)",
+                (email.strip().lower(), password_hash),
+            ).lastrowid
+        except sqlite3.IntegrityError:
+            return None
+
+    def get_user(self, user_id):
+        return self._one("SELECT id, email FROM users WHERE id = ?", (user_id,))
+
+    def get_user_by_email(self, email):
+        return self._one(
+            "SELECT * FROM users WHERE email = ?", (email.strip().lower(),)
+        )
+
+    # ---- Businesses -----------------------------------------------------
+
+    def create_business(self, owner_user_id, name, email, stripe_account_id,
+                        card_payments_status):
         cur = self._exec(
-            "INSERT INTO businesses (name, email, stripe_account_id, card_payments_status)"
-            " VALUES (?, ?, ?, ?)",
-            (name, email, stripe_account_id, card_payments_status),
+            "INSERT INTO businesses (owner_user_id, name, email, stripe_account_id,"
+            " card_payments_status) VALUES (?, ?, ?, ?, ?)",
+            (owner_user_id, name, email, stripe_account_id, card_payments_status),
         )
         return cur.lastrowid
+
+    def list_businesses(self, owner_user_id):
+        with self._lock:
+            rows = self._conn.execute(
+                "SELECT id, name, stripe_account_id, card_payments_status,"
+                " saas_subscription_status FROM businesses WHERE owner_user_id = ?",
+                (owner_user_id,),
+            )
+            return [dict(r) for r in rows]
 
     def get_business(self, business_id):
         return self._one("SELECT * FROM businesses WHERE id = ?", (business_id,))
