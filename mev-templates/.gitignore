@@ -1,0 +1,14 @@
+.env
+javascript/node_modules/
+rust/target/
+python/.venv/
+__pycache__/
+contracts/out/
+contracts/cache/
+javascript/.cache/
+javascript/.cached-pools.csv
+# may contain RPC URLs with API keys
+javascript/dashboard/config.json
+javascript/dashboard/demo/config.demo.json
+javascript/dashboard/demo/out/
+javascript/dashboard/demo/cache/
