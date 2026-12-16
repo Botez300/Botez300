@@ -1,0 +1,40 @@
+name: Release
+
+# Publishes to PyPI when a GitHub release is published. The release's tag
+# (for example v2.2.0) must match the package version in pyproject.toml.
+# Uses PyPI trusted publishing: no API token is stored in this repository.
+on:
+  release:
+    types: [published]
+
+jobs:
+  publish:
+    name: Build and publish to PyPI
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/project/oathburn/
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v6
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v7
+
+      - name: Check that the tag matches the package version
+        run: |
+          version="$(uv version --short)"
+          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "Tag $GITHUB_REF_NAME does not match package version $version."
+            exit 1
+          fi
+
+      # Built and published in one job, so no workflow artifacts are stored.
+      - name: Build package
+        run: uv build
+
+      - name: Publish to PyPI
+        uses: pypa/gh-action-pypi-publish@release/v1

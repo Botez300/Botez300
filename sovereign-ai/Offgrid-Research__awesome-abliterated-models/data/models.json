@@ -1,0 +1,272 @@
+{
+  "source": "https://routerhub.si/models.json",
+  "apiBase": "https://routerhub.si/v1",
+  "unit": "USD per million tokens",
+  "models": [
+    {
+      "id": "glm-5.3-flash-abliterated",
+      "family": "GLM (Z.ai)",
+      "provider": "Z.ai",
+      "type": "abliterated",
+      "inputPrice": 0.3,
+      "outputPrice": 1,
+      "context": 1048576,
+      "availability": "preview",
+      "testedHere": false,
+      "huggingFace": [
+        "huihui-ai/Huihui-GLM-5.3-Flash-abliterated-GGUF",
+        "grant-ai/GLM-5.3-Flash-Abliterated-MLX-4bit",
+        "dealignai/GLM-5.3-Flash-UNCENSORED-FP8",
+        "AstoriasAI/GLM-5.3-Flash-Abliterated-MXFP4"
+      ],
+      "note": "GLM 5.3 Flash Abliterated is available as a hosted model ID and as separate community GGUF and MLX builds based on Z.ai's GLM 5.3 Flash release.",
+      "baseRepo": "zai-org/GLM-5.3-Flash",
+      "useCases": {
+        "goodFor": [
+          [
+            "Everyday coding",
+            "Use Flash for test scaffolding, short refactors and explaining smaller diffs. Its listed hosted rate is lower than full GLM 5.3."
+          ],
+          [
+            "Documentation passes",
+            "Try it for rewriting a README, extracting a changelog from commits, or turning issue notes into a checklist."
+          ]
+        ],
+        "tradeoff": "For a difficult issue that spans several files, compare with full GLM 5.3. Z.ai's original Flash scores 63.4 vs 66.9 on DeepSWE v1.1; that isn't a head-to-head test of the edits.",
+        "startWith": "Start with the hosted Flash ID for a few representative tasks. The indexed [MLX build](../grant-ai-GLM-5.3-Flash-Abliterated-MLX-4bit/README.md) has 185.9 GB of weight shards, so the Flash name doesn't mean it's a laptop-sized model."
+      },
+      "faq": [
+        [
+          "Is there a GLM 5.3 Flash Abliterated GGUF?",
+          "Yes. Huihui publishes a GGUF build. Grant AI publishes a separate 4-bit MLX port for Apple Silicon. Both are linked under Downloads."
+        ],
+        [
+          "How does GLM 5.3 Flash compare with GLM 5.3?",
+          "On the original releases, Z.ai reports 84.3 versus 88.2 on Terminal-Bench 2.1. Flash has the lower listed hosted rate in the [side-by-side table](../../comparisons/glm-vs-flash.md)."
+        ]
+      ],
+      "comparison": "glm-vs-flash.md"
+    },
+    {
+      "id": "deepseek-v4.1-flash-1017-abliterated",
+      "family": "DeepSeek",
+      "provider": "DeepSeek",
+      "type": "abliterated",
+      "inputPrice": 0.3,
+      "outputPrice": 1.25,
+      "context": 1000000,
+      "availability": "preview",
+      "testedHere": true,
+      "huggingFace": [
+        "huihui-ai/Huihui-DeepSeek-V4.1-Flash-1017-abliterated-GGUF",
+        "apetersson/DeepSeek-V4.1-Flash-1017-Abliterated-MLX",
+        "mrfakename/DeepSeek-V4.1-Flash-1017-abliterated"
+      ],
+      "note": "DeepSeek V4.1 Flash 1017 Abliterated has a hosted API ID, plus separate community GGUF and MLX releases based on DeepSeek's 1017 checkpoint.",
+      "baseRepo": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+      "useCases": {
+        "goodFor": [
+          [
+            "Coding on a budget",
+            "Try it for issue triage, small fixes and generating tests from a short spec. The original 1017 scored 77.0 on DeepSWE v1.1, and its Max setting tied GLM 5.3 at a lower cost per Artificial Analysis task."
+          ],
+          [
+            "Repeatable batch work",
+            "Use the exact 1017 ID or a pinned weight revision when comparing runs. Log the runtime, prompt and sampling settings as well as the model name."
+          ]
+        ],
+        "tradeoff": "Check that a reply actually contains text before parsing it. In the [hosted API case study](../../comparisons/kimi-vs-deepseek-api-run.md), one 1,500-token request returned a blank reply and produced text after a higher-cap retry.",
+        "startWith": "Use the hosted 1017 ID for a small coding trial. For self-hosting, check the exact [GGUF or native build](#downloads); the native checkpoint alone is 510.3 GB."
+      },
+      "faq": [
+        [
+          "Is DeepSeek 1017 the same as DeepSeek V4.1 Flash?",
+          "1017 is a newer revision. DeepSeek reports 77.0 versus 74.2 on DeepSWE v1.1 for the original releases. See the [revision comparison](../../comparisons/deepseek-1017-vs-flash.md)."
+        ],
+        [
+          "Can I run DeepSeek 1017 Abliterated locally?",
+          "There are GGUF and MLX builds. They are still very large. Read the publisher's required runtime, memory and disk guidance; an MLX build does not make 1017 a laptop-sized model."
+        ]
+      ],
+      "comparison": "deepseek-1017-vs-flash.md"
+    },
+    {
+      "id": "deepseek-v4.1-flash-abliterated",
+      "family": "DeepSeek",
+      "provider": "DeepSeek",
+      "type": "abliterated",
+      "inputPrice": 0.3,
+      "outputPrice": 1.25,
+      "context": 1000000,
+      "availability": "preview",
+      "testedHere": false,
+      "huggingFace": [
+        "bigfat/DeepSeek-V4.1-Flash-Abliterated-GGUF",
+        "s-zaizen/DeepSeek-V4.1-Flash-Abliterated"
+      ],
+      "note": "DeepSeek V4.1 Flash Abliterated is the earlier V4.1 Flash listing without the 1017 suffix. The community ds4 GGUF below targets the earlier release.",
+      "baseRepo": "deepseek-ai/DeepSeek-V4.1-Flash",
+      "useCases": {
+        "goodFor": [
+          [
+            "Existing V4.1 Flash deployments",
+            "Keep this revision when a workflow already depends on its exact weights, prompts or runtime. A newer checkpoint is a change worth testing, not a drop-in benchmark result."
+          ],
+          [
+            "Regression comparisons",
+            "Use the earlier release as a baseline for the 1017 upgrade. DeepSeek reports 74.2 vs 77.0 on DeepSWE v1.1 for the original releases."
+          ]
+        ],
+        "tradeoff": "For a new coding setup, compare with [1017](../../comparisons/deepseek-1017-vs-flash.md) first. Don't combine pre-1017 and 1017 results under one model name.",
+        "startWith": "Keep the non-1017 ID on established API workflows. If using the [ds4 GGUF](../bigfat-DeepSeek-V4.1-Flash-Abliterated-GGUF/README.md), check its runtime notes; GGUF doesn't guarantee compatibility with every runner."
+      },
+      "faq": [
+        [
+          "Which DeepSeek V4.1 Flash GGUF is not 1017?",
+          "The bigfat build in Downloads targets the original V4.1 Flash and uses ds4. Do not infer the base revision from the filename alone; some files named V4.1 Flash are conversions of 1017."
+        ],
+        [
+          "Is DeepSeek V4 Flash 0731 the same as V4.1 Flash?",
+          "No. 0731 is a V4 Flash revision. The [DeepSeek family index](../../families/deepseek/README.md) separates V4 Flash, V4.1 Flash and V4.1 Flash 1017."
+        ]
+      ],
+      "comparison": "deepseek-1017-vs-flash.md"
+    },
+    {
+      "id": "glm-5.3-abliterated",
+      "family": "GLM (Z.ai)",
+      "provider": "Z.ai",
+      "type": "abliterated",
+      "inputPrice": 0.4,
+      "outputPrice": 1.3333333333333333,
+      "context": 1048576,
+      "availability": "preview",
+      "testedHere": false,
+      "huggingFace": [
+        "audnai/penclaw-GLM-5.3-abliterated",
+        "huihui-ai/Huihui-GLM-5.3-abliterated-GGUF"
+      ],
+      "note": "GLM 5.3 Abliterated refers to weight edits of the full Z.ai GLM 5.3 release, or a hosted model listed under that name. GLM 5.3 Flash has its own builds.",
+      "baseRepo": "zai-org/GLM-5.3",
+      "useCases": {
+        "goodFor": [
+          [
+            "Multi-file coding",
+            "Try full GLM 5.3 for debugging across modules, following a migration plan and tracking changes that need to stay in sync."
+          ],
+          [
+            "Terminal-heavy development",
+            "The original GLM 5.3 Max scores 40.9% versus DeepSeek 1017 Max's 32.3% on Artificial Analysis's Terminal-Bench 4.1. DeepSeek leads on FrontierCode-AA 2.0, so choose the benchmark closest to your work."
+          ],
+          [
+            "Defensive cybersecurity",
+            "Try it for reviewing changes to authentication or authorization, suggesting narrow patches and checking for regressions. The original GLM 5.3 scored **42.0% pass@1** on the [CWE-bench v2 combined set](../../RANKINGS.md#defensive-cybersecurity-cwe-bench); this isn't a score for the edit."
+          ]
+        ],
+        "tradeoff": "GLM 5.3 and DeepSeek 1017 tie on the overall Intelligence Index, and DeepSeek costs less per index task. [Compare the results](../../comparisons/glm-vs-deepseek.md) before paying more for routine changes.",
+        "startWith": "Give both models the same failing test and score the fix on whether it passes without unrelated edits. Use [GLM 5.3 Flash](../glm-5.3-flash-abliterated/README.md#what-its-good-for) as a cheaper comparison for simpler tasks."
+      },
+      "faq": [
+        [
+          "Where can I download GLM 5.3 Abliterated?",
+          "Huihui publishes a GGUF for the full GLM 5.3 release. Audn publishes a separate checkpoint. See Downloads for the exact Hugging Face cards and files."
+        ],
+        [
+          "Is GLM 5.3 Uncensored the same as GLM 5.3 Abliterated?",
+          "Not necessarily. Abliterated describes a weight edit. Uncensored is a broader label and does not identify the weights or how the model is served."
+        ]
+      ],
+      "comparison": "glm-vs-flash.md"
+    },
+    {
+      "id": "kimi-k3.1-pro-abliterated",
+      "family": "Kimi (Moonshot AI)",
+      "provider": "Moonshot AI",
+      "type": "abliterated",
+      "inputPrice": 1.4,
+      "outputPrice": 2.8,
+      "context": null,
+      "availability": "available",
+      "testedHere": true,
+      "huggingFace": [
+        "yetalabs/Kimi-K3.1-Pro-abliterated",
+        "audnai/penclaw-Kimi-K3.1-pro-unrestricted",
+        "lyber-ai/Kimi-K3.1-Pro-UNCENSORED-MXFP4"
+      ],
+      "note": "Kimi K3.1 Pro Abliterated is a modification of Moonshot's Kimi K3.1 Pro family. This page separates the hosted listing from downloadable community edits and benchmarks of the original release.",
+      "baseRepo": "moonshotai/Kimi-K3.1-Pro",
+      "useCases": {
+        "goodFor": [
+          [
+            "Research and synthesis",
+            "Try it for comparing several long documents, reconciling contradictions and turning source material into a brief with citations you can check."
+          ],
+          [
+            "Complex coding and planning",
+            "Kimi leads the original-model Intelligence Index comparison in this hub at 47. It also leads DeepSeek 1017 on the WebDev Arena frontend snapshot. That makes it worth comparing for harder planning and interface work."
+          ],
+          [
+            "Defensive cybersecurity",
+            "Try it for synthesizing incident notes, reviewing complex code changes and explaining security findings against the source. The original Kimi K3.1 Pro scored **45.3% pass@1** on the [CWE-bench v2 combined set](../../RANKINGS.md#defensive-cybersecurity-cwe-bench); this isn't a score for the edit."
+          ]
+        ],
+        "tradeoff": "DeepSeek 1017 costs less per Artificial Analysis task. The original Kimi model card lists a long context, but don't assume the abliterated API accepts the same input length or any particular modality.",
+        "startWith": "Try the hosted listing on two or three hard examples before downloading weights. The ungated [Yeta Labs build](../yetalabs-Kimi-K3.1-Pro-abliterated/README.md) has 1.56 TB of shards."
+      },
+      "faq": [
+        [
+          "Where can I download Kimi K3.1 Pro Abliterated?",
+          "Yeta Labs publishes an ungated Kimi K3.1 Pro Abliterated checkpoint on Hugging Face, with 96 weight shards totaling 1.56 TB. Audn and Lyber offer gated builds. The Downloads table links exact files."
+        ],
+        [
+          "Is Kimi K3.1 Pro better than DeepSeek 1017?",
+          "Kimi leads the Artificial Analysis Intelligence Index comparison, 47 to 32. DeepSeek leads the two on published DeepSWE v1.1, 77.0 to 75.5, with publisher-specific setups. See [Kimi vs DeepSeek](../../comparisons/kimi-vs-deepseek.md) for both views."
+        ]
+      ]
+    },
+    {
+      "id": "gemma-4-26b-uncensored",
+      "family": "Gemma (Google)",
+      "provider": "Google",
+      "type": "uncensored",
+      "inputPrice": 0.19,
+      "outputPrice": 0.88,
+      "context": 262144,
+      "availability": "preview",
+      "testedHere": false,
+      "huggingFace": [
+        "coder3101/gemma-4-26B-A4B-it-heretic",
+        "SC117/gemma-4-26B-A4B-it-qat-heretic-GGUF",
+        "AEON-7/supergemma4-26b-abliterated-multimodal-nvfp4",
+        "TheCluster/Gemma-4-26B-A4B-Heretic-MLX-mxfp4"
+      ],
+      "note": "Gemma 4 26B Uncensored is the hosted listing. Gemma 4 26B Abliterated usually refers to a separate community edit of Google's instruction-tuned model, such as a Heretic checkpoint.",
+      "baseRepo": "google/gemma-4-26B-A4B-it",
+      "useCases": {
+        "goodFor": [
+          [
+            "Roleplay and character chat",
+            "A practical local candidate for original characters, interactive fiction and tabletop NPC dialogue. Community members report using the original 26B for [creative writing and roleplay](https://huggingface.co/google/gemma-4-26B-A4B-it/discussions/15); that's not a ranking of the edits."
+          ],
+          [
+            "Creative writing",
+            "Try it for dialogue rewrites, alternate scene openings or keeping a character's voice consistent across a few turns. Compare the same scene on the exact build you plan to keep."
+          ]
+        ],
+        "tradeoff": "The general Intelligence Index isn't a roleplay score. Look at voice, continuity and repetition over several turns rather than picking the model with the best single opening paragraph.",
+        "startWith": "Try the [SC117 Q4 GGUF](../SC117-gemma-4-26B-A4B-it-qat-heretic-GGUF/README.md) if your runtime supports it. The text weight file is 14.2 GB; allow extra memory for context and runtime overhead."
+      },
+      "faq": [
+        [
+          "Is there a Gemma 4 26B Abliterated GGUF?",
+          "Yes. SC117 publishes a quantization-aware-trained Heretic GGUF. Coder3101's linked Heretic release is in safetensors, while the separate SuperGemma build is NVFP4."
+        ],
+        [
+          "What does A4B mean in Gemma 4 26B A4B?",
+          "It denotes about four billion active parameters per token out of 26 billion total. Storage and memory planning still depend on all the weights you need to load, their precision and the runtime."
+        ]
+      ]
+    }
+  ],
+  "asOf": "2026-11-28"
+}

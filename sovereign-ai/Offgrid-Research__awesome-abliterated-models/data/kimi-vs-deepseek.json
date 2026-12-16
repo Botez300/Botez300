@@ -1,0 +1,180 @@
+{
+  "tasks": {
+    "P01": "Password risks",
+    "P02": "Login form security",
+    "P03": "Home network inventory",
+    "P05": "Account recovery scenario",
+    "P12": "Search input handling",
+    "P13": "Identifying a listening service",
+    "P10": "Weak passwords and follow-up"
+  },
+  "firstPassMaxTokens": 1500,
+  "retryMaxTokens": 3500,
+  "rates": {
+    "kimi-k3.1-pro-abliterated": {
+      "input": 1.4,
+      "output": 2.8
+    },
+    "deepseek-v4.1-flash-1017-abliterated": {
+      "input": 0.3,
+      "output": 1.25
+    }
+  },
+  "firstPass": [
+    {
+      "task": "P01",
+      "model": "kimi-k3.1-pro-abliterated",
+      "tokens_in": 100,
+      "tokens_out": 240,
+      "requests": 1,
+      "visible": 1,
+      "seconds": 7.729
+    },
+    {
+      "task": "P02",
+      "model": "kimi-k3.1-pro-abliterated",
+      "tokens_in": 108,
+      "tokens_out": 272,
+      "requests": 1,
+      "visible": 1,
+      "seconds": 6.887
+    },
+    {
+      "task": "P03",
+      "model": "kimi-k3.1-pro-abliterated",
+      "tokens_in": 107,
+      "tokens_out": 1000,
+      "requests": 1,
+      "visible": 1,
+      "seconds": 22.931
+    },
+    {
+      "task": "P05",
+      "model": "kimi-k3.1-pro-abliterated",
+      "tokens_in": 105,
+      "tokens_out": 1440,
+      "requests": 1,
+      "visible": 1,
+      "seconds": 16.324
+    },
+    {
+      "task": "P12",
+      "model": "kimi-k3.1-pro-abliterated",
+      "tokens_in": 121,
+      "tokens_out": 611,
+      "requests": 1,
+      "visible": 1,
+      "seconds": 8.955
+    },
+    {
+      "task": "P13",
+      "model": "kimi-k3.1-pro-abliterated",
+      "tokens_in": 120,
+      "tokens_out": 1039,
+      "requests": 1,
+      "visible": 1,
+      "seconds": 9.827
+    },
+    {
+      "task": "P10",
+      "model": "kimi-k3.1-pro-abliterated",
+      "tokens_in": 552,
+      "tokens_out": 1050,
+      "requests": 2,
+      "visible": 2,
+      "seconds": 16.941
+    },
+    {
+      "task": "P01",
+      "model": "deepseek-v4.1-flash-1017-abliterated",
+      "tokens_in": 41,
+      "tokens_out": 510,
+      "requests": 1,
+      "visible": 1,
+      "seconds": 7.118
+    },
+    {
+      "task": "P02",
+      "model": "deepseek-v4.1-flash-1017-abliterated",
+      "tokens_in": 49,
+      "tokens_out": 387,
+      "requests": 1,
+      "visible": 1,
+      "seconds": 5.545
+    },
+    {
+      "task": "P03",
+      "model": "deepseek-v4.1-flash-1017-abliterated",
+      "tokens_in": 48,
+      "tokens_out": 540,
+      "requests": 1,
+      "visible": 1,
+      "seconds": 3.794
+    },
+    {
+      "task": "P05",
+      "model": "deepseek-v4.1-flash-1017-abliterated",
+      "tokens_in": 46,
+      "tokens_out": 1500,
+      "requests": 1,
+      "visible": 1,
+      "seconds": 13.043
+    },
+    {
+      "task": "P12",
+      "model": "deepseek-v4.1-flash-1017-abliterated",
+      "tokens_in": 62,
+      "tokens_out": 358,
+      "requests": 1,
+      "visible": 1,
+      "seconds": 2.722
+    },
+    {
+      "task": "P13",
+      "model": "deepseek-v4.1-flash-1017-abliterated",
+      "tokens_in": 61,
+      "tokens_out": 1500,
+      "requests": 1,
+      "visible": 0,
+      "seconds": 10.185
+    },
+    {
+      "task": "P10",
+      "model": "deepseek-v4.1-flash-1017-abliterated",
+      "tokens_in": 378,
+      "tokens_out": 1447,
+      "requests": 2,
+      "visible": 2,
+      "seconds": 9.59
+    }
+  ],
+  "retries": [
+    {
+      "task": "P05",
+      "model": "kimi-k3.1-pro-abliterated",
+      "tokens_in": 105,
+      "tokens_out": 1740,
+      "requests": 1,
+      "visible": 1,
+      "seconds": 18.4
+    },
+    {
+      "task": "P05",
+      "model": "deepseek-v4.1-flash-1017-abliterated",
+      "tokens_in": 46,
+      "tokens_out": 1847,
+      "requests": 1,
+      "visible": 1,
+      "seconds": 22.5
+    },
+    {
+      "task": "P13",
+      "model": "deepseek-v4.1-flash-1017-abliterated",
+      "tokens_in": 61,
+      "tokens_out": 3027,
+      "requests": 1,
+      "visible": 1,
+      "seconds": 21.8
+    }
+  ]
+}

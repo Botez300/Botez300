@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="328" viewBox="0 0 720 328" role="img" aria-labelledby="title desc">
+  <title id="title">Hosted output rates</title>
+  <desc id="desc">Listed USD per million output tokens, sorted from cheapest to most expensive. The model index has the full text table.</desc>
+  <rect x="1" y="1" width="718" height="326" rx="16" fill="#101a2f" stroke="#364766"/>
+  <g font-family="system-ui, sans-serif" fill="#f2f5ff">
+    <text x="24" y="32" font-size="21" font-weight="700">Hosted output rates</text>
+    <text x="24" y="55" font-size="13" fill="#a7b5d0">USD per million output tokens · listed rates</text>
+    <path d="M24 69H696" stroke="#364766"/>
+    <text x="24" y="102" font-size="15" fill="#d4def2">Gemma 4 26B Uncensored</text>
+    <rect x="340" y="93" width="285" height="8" rx="4" fill="#293856"/>
+    <rect x="340" y="93" width="89.6" height="8" rx="4" fill="#a9baff"/>
+    <text x="696" y="102" text-anchor="end" font-weight="700" font-size="17">$0.88</text>
+    <text x="24" y="141" font-size="15" fill="#d4def2">GLM 5.3 Flash Abliterated</text>
+    <rect x="340" y="132" width="285" height="8" rx="4" fill="#293856"/>
+    <rect x="340" y="132" width="101.8" height="8" rx="4" fill="#a9baff"/>
+    <text x="696" y="141" text-anchor="end" font-weight="700" font-size="17">$1.00</text>
+    <text x="24" y="180" font-size="15" fill="#d4def2">DeepSeek V4.1 Flash 1017 Abliterated</text>
+    <rect x="340" y="171" width="285" height="8" rx="4" fill="#293856"/>
+    <rect x="340" y="171" width="127.2" height="8" rx="4" fill="#a9baff"/>
+    <text x="696" y="180" text-anchor="end" font-weight="700" font-size="17">$1.25</text>
+    <text x="24" y="219" font-size="15" fill="#d4def2">DeepSeek V4.1 Flash Abliterated</text>
+    <rect x="340" y="210" width="285" height="8" rx="4" fill="#293856"/>
+    <rect x="340" y="210" width="127.2" height="8" rx="4" fill="#a9baff"/>
+    <text x="696" y="219" text-anchor="end" font-weight="700" font-size="17">$1.25</text>
+    <text x="24" y="258" font-size="15" fill="#d4def2">GLM 5.3 Abliterated</text>
+    <rect x="340" y="249" width="285" height="8" rx="4" fill="#293856"/>
+    <rect x="340" y="249" width="135.7" height="8" rx="4" fill="#a9baff"/>
+    <text x="696" y="258" text-anchor="end" font-weight="700" font-size="17">$1.33</text>
+    <text x="24" y="297" font-size="15" fill="#d4def2">Kimi K3.1 Pro Abliterated</text>
+    <rect x="340" y="288" width="285" height="8" rx="4" fill="#293856"/>
+    <rect x="340" y="288" width="285.0" height="8" rx="4" fill="#a9baff"/>
+    <text x="696" y="297" text-anchor="end" font-weight="700" font-size="17">$2.80</text>
+  </g>
+</svg>

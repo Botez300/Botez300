@@ -1,0 +1,25 @@
+{
+  "asOf": "2026-12-02",
+  "pending": [
+    {"id": "amazon-ergo", "label": "Amazon Ergo", "score": null}
+  ],
+  "artificialAnalysis": {
+    "version": "5.0.2",
+    "methodology": "https://artificialanalysis.ai/evaluations/artificial-analysis-intelligence-index",
+    "rows": [
+      {"id": "kimi-k3.1-pro-abliterated", "label": "Kimi K3.1 Pro", "score": 47, "source": "https://artificialanalysis.ai/models/comparisons/kimi-k3-1-pro-vs-deepseek-v4-1-flash-1017"},
+      {"id": "deepseek-v4.1-flash-1017-abliterated", "label": "DeepSeek V4.1 Flash 1017 (Max)", "score": 32, "source": "https://artificialanalysis.ai/models/comparisons/kimi-k3-1-pro-vs-deepseek-v4-1-flash-1017"},
+      {"id": "glm-5.3-abliterated", "label": "GLM 5.3 (Max)", "score": 32, "source": "https://artificialanalysis.ai/models/comparisons/deepseek-v4-1-flash-1017-vs-glm-5-3"},
+      {"id": "glm-5.3-flash-abliterated", "label": "GLM 5.3 Flash (Max)", "score": 28, "source": "https://artificialanalysis.ai/models/comparisons/glm-5-3-flash-vs-qwen3-8-27b"},
+      {"id": "gemma-4-26b-uncensored", "label": "Gemma 4 26B A4B (Reasoning)", "score": 4, "source": "https://artificialanalysis.ai/models/gemma-4-26b-a4b"}
+    ]
+  },
+  "arena": {
+    "board": "WebDev Arena: Frontend",
+    "source": "https://arena.ai/leaderboard/code/webdev/frontend",
+    "rows": [
+      {"id": "kimi-k3.1-pro-abliterated", "label": "Kimi K3.1 Pro (Max)", "rating": 1699},
+      {"id": "deepseek-v4.1-flash-1017-abliterated", "label": "DeepSeek-V4.1-Flash-20261017 (Max)", "rating": 1678}
+    ]
+  }
+}

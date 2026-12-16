@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kimi Abliterated vs DeepSeek 1017: API Cost Test | Offgrid Research</title>
+  <meta name="description" content="Kimi K3.1 Pro Abliterated vs DeepSeek 1017 Abliterated on RouterHub: first-pass costs, output tokens, and what happened when a blank reply was retried.">
+  <link rel="canonical" href="@@SITE@@/kimi-vs-deepseek-1017-api-test/">
+  <link rel="icon" href="../assets/offgrid-research-mark.png">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <header class="bar wrap">
+    <a class="brand" href="../"><img src="../assets/offgrid-research-mark.png" width="36" height="36" alt=""> Offgrid Research</a>
+    <nav aria-label="Main"><a href="@@REPO@@">GitHub</a> <a href="@@FILES@@/MODELS.md">Model index</a></nav>
+  </header>
+  <main class="wrap">
+    <article class="story">
+      <p class="label">API test</p>
+      <h1>Kimi Abliterated vs DeepSeek 1017: cheaper output, one blank reply</h1>
+      <p class="lead">DeepSeek 1017 cost about 54% less than Kimi K3.1 Pro on our first pass, even though it used more output tokens. At the same 1,500-token limit, one DeepSeek request came back without visible text.</p>
+      <p class="byline">Offgrid Research · API access provided by RouterHub</p>
+      <figure>
+        <img src="../assets/kimi-vs-deepseek.svg" width="720" height="258" alt="First-pass totals: Kimi cost $0.0175 and used 5,652 output tokens; DeepSeek cost $0.0080 and used 6,242 output tokens.">
+        <figcaption>Estimated cost at the rates used for the run. Retries are not included.</figcaption>
+      </figure>
+      <h2>What we measured</h2>
+      <p>Both hosted models received the same seven tasks, including one with a follow-up, for eight requests per model. Kimi returned visible text on all eight; DeepSeek returned text on seven. Partial replies count as visible. The costs above include the blank reply and exclude the higher-cap retries.</p>
+      <h2>What happened when we raised the cap?</h2>
+      <p>On the request that came back blank, DeepSeek reported using all 1,500 output tokens. At a 3,500-token cap, it returned visible text and reported 3,027 output tokens. Kimi had returned visible text with 1,039 tokens on the first pass. The logs don’t tell us how many of those tokens went to reasoning.</p>
+      <h2>What to log in your own comparison</h2>
+      <p>Track visible replies separately from billed output tokens, and count retries when estimating the cost of a completed task. This run didn’t grade correctness or compare the edited models against their original weights, so it doesn’t tell us which model gives better answers.</p>
+      <p><a href="@@FILES@@/comparisons/kimi-vs-deepseek-api-run.md">Read the full test and per-task results</a> · <a href="@@FILES@@/data/kimi-vs-deepseek.json">Download the measurements</a></p>
+      <p>For published capability scores, see the separate <a href="@@FILES@@/comparisons/kimi-vs-deepseek.md">Kimi vs DeepSeek comparison</a>. Its benchmark scores are for the original releases.</p>
+    </article>
+  </main>
+  <footer class="wrap"><a href="../">All research notes</a> · <a href="../abliterated-gguf-vram-guide/">Abliterated GGUF guide</a></footer>
+</body>
+</html>

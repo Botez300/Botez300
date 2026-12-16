@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Offgrid Research Notes | Abliterated AI Models</title>
+  <meta name="description" content="Offgrid Research notes on abliterated AI models: small API tests, pinned GGUF downloads, and practical guides for running open-weight models locally.">
+  <link rel="canonical" href="@@SITE@@/">
+  <link rel="icon" href="assets/offgrid-research-mark.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="bar wrap">
+    <a class="brand" href="./"><img src="assets/offgrid-research-mark.png" width="36" height="36" alt=""> Offgrid Research</a>
+    <nav aria-label="Main"><a href="@@REPO@@">GitHub</a> <a href="@@FILES@@/MODELS.md">Model index</a></nav>
+  </header>
+  <main class="wrap">
+    <section class="intro">
+      <p class="label">Research notes</p>
+      <h1>Abliterated model field notes</h1>
+      <p class="lead">Small tests and practical guides for choosing, downloading, and running abliterated models. The <a href="@@REPO@@">GitHub index</a> holds the full catalogue and benchmark sources.</p>
+    </section>
+    <section class="posts" aria-labelledby="posts">
+      <h2 id="posts">Articles</h2>
+      <article class="entry">
+        <p class="label">API test</p>
+        <h3><a href="kimi-vs-deepseek-1017-api-test/">Kimi Abliterated vs DeepSeek 1017: cheaper output, one blank reply</a></h3>
+        <p>DeepSeek cost $0.0080 to Kimi’s $0.0175 on the first pass. What changed when we gave the blank reply more room?</p>
+      </article>
+      <article class="entry">
+        <p class="label">Local models</p>
+        <h3><a href="abliterated-gguf-vram-guide/">Abliterated GGUFs to try with 8, 12, 16, or 24 GB of VRAM</a></h3>
+        <p>Four pinned Qwen files, their download sizes, and what to check before you assume a build fits.</p>
+      </article>
+    </section>
+  </main>
+  <footer class="wrap">Offgrid Research · <a href="@@FILES@@/CONTRIBUTING.md">Suggest a checkpoint or submit a test</a></footer>
+</body>
+</html>

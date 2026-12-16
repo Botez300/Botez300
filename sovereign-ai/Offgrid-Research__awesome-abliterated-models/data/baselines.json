@@ -1,0 +1,44 @@
+[
+  {
+    "id": "deepseek-v4.1-flash-1017-abliterated",
+    "release": "DeepSeek V4.1 Flash 1017",
+    "source": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1017/blob/1bae0e1088993b9b82de08f59de5be5a34e42170/README.md",
+    "publisher": "DeepSeek",
+    "scores": {"DeepSWE v1.1": 77.0, "Terminal-Bench 4.0": 42.3}
+  },
+  {
+    "id": "deepseek-v4.1-flash-abliterated",
+    "release": "DeepSeek V4.1 Flash",
+    "source": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1017/blob/1bae0e1088993b9b82de08f59de5be5a34e42170/README.md",
+    "publisher": "DeepSeek",
+    "scores": {"DeepSWE v1.1": 74.2, "Terminal-Bench 4.0": 31.2}
+  },
+  {
+    "id": "glm-5.3-abliterated",
+    "release": "GLM 5.3",
+    "source": "https://huggingface.co/zai-org/GLM-5.3/blob/ba32f8c19c8738e2c57c71798c601d477a7bf844/README.md",
+    "publisher": "Z.ai",
+    "scores": {"DeepSWE v1.1": 66.9, "Terminal-Bench 2.1": 88.2}
+  },
+  {
+    "id": "glm-5.3-flash-abliterated",
+    "release": "GLM 5.3 Flash",
+    "source": "https://huggingface.co/zai-org/GLM-5.3-Flash/blob/eb9eb20/.eval_results/GLM-5.3-Flash.yaml",
+    "publisher": "Z.ai (via HF transcription)",
+    "scores": {"DeepSWE v1.1": 63.4, "Terminal-Bench 2.1": 84.3}
+  },
+  {
+    "id": "kimi-k3.1-pro-abliterated",
+    "release": "Kimi K3.1 Pro",
+    "source": "https://huggingface.co/moonshotai/Kimi-K3.1-Pro/blob/6d0a0202956796543364d666ab19c6ad1a494ee1/README.md",
+    "publisher": "Moonshot",
+    "scores": {"DeepSWE v1.1": 75.5, "Terminal-Bench 4.0": 65.7}
+  },
+  {
+    "id": "gemma-4-26b-uncensored",
+    "release": "Gemma 4 26B A4B IT",
+    "source": "https://huggingface.co/google/gemma-4-26B-A4B-it/blob/4d7ae4984b7db7de8f8457170b3f1a419ee76d52/README.md",
+    "publisher": "Google",
+    "scores": {"MMLU-Pro": 82.6, "GPQA Diamond": 82.3}
+  }
+]

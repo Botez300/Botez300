@@ -1,0 +1,30 @@
+# Awesome Abliterated Models
+
+> A community index of abliterated and uncensored language models, hosted specs, downloadable checkpoints, and side-by-side comparisons. Maintained by Offgrid Research.
+
+## Start here
+
+- [Model index](MODELS.md): hosted variants and Hugging Face builds grouped by family
+- [Checkpoint sizes and formats](CHECKPOINTS.md): revision-pinned FP8, MXFP4, NVFP4, BF16, GGUF and MLX files
+- [Comparisons](comparisons/README.md): original release matchups and a separate hosted API case study
+- [Published baselines](comparisons/baselines.md): benchmarks and sources for the six original releases
+- [Rankings](RANKINGS.md): Artificial Analysis, Arena and hosted pricing with metric-specific sources
+- [Defensive cybersecurity](RANKINGS.md#defensive-cybersecurity-cwe-bench): same-benchmark audit-and-patch results for original Kimi, GLM and DeepSeek releases
+- [FAQ](docs/06-faq.md): abliterated vs uncensored, GGUF, MLX, and local hardware questions
+- [Choose a model](docs/choose-a-model.md): starting points for local roleplay, coding, research and long documents
+- [Hosted API](docs/05-api-access.md): RouterHub model IDs, Chat Completions and a Python example
+- [Heretic models](docs/heretic-models.md): named checkpoints, model lineage and what KL divergence measures
+- [GLM 5.3 vs DeepSeek 1017](comparisons/glm-vs-deepseek.md): same-source benchmark scores, cost and download options
+- [Methodology](docs/03-how-models-are-ranked.md): benchmark versions, population and cost calculations
+- [Model data](data/models.json): hosted records and checkpoint relationships
+- [Checkpoint data](data/open-weights.json): Hugging Face records
+- [Artifact sizes](data/artifacts.json): exact bytes and file counts for selected builds
+- [Leaderboard snapshot](data/leaderboards.json): versioned score records and source links
+
+## Model families
+
+- [GLM 5.3 Abliterated and Flash](families/glm/README.md): GGUF, MLX, model IDs and side-by-side benchmarks
+- [Kimi K3.1 Pro Abliterated](families/kimi/README.md): original release, hosted ID and community weights
+- [DeepSeek V4.1 Flash Abliterated](families/deepseek/README.md): 1017, earlier revisions and matching weights
+- [Gemma 4 26B Abliterated](families/gemma/README.md): Heretic, GGUF and NVFP4 checkpoints
+- [Qwen Abliterated](families/qwen/README.md): Qwen base releases and community GGUF builds

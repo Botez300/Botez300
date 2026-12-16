@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="744" height="365" viewBox="0 0 744 365" role="img" aria-labelledby="title desc">
+  <title id="title">Model rankings by Artificial Analysis Intelligence Index</title>
+  <desc id="desc">Higher scores are better. These are original releases, not abliterated variants. The adjacent table has all values and links.</desc>
+  <defs>
+    <linearGradient id="leader" x2="1" y2="0"><stop stop-color="#26bfa7"/><stop offset="1" stop-color="#82f4d0"/></linearGradient>
+    <linearGradient id="score" x2="1" y2="0"><stop stop-color="#6786ed"/><stop offset="1" stop-color="#b8c7ff"/></linearGradient>
+  </defs>
+  <rect x="1" y="1" width="742" height="363" rx="16" fill="#101a2f" stroke="#364766"/>
+  <g font-family="system-ui, sans-serif" fill="#f2f5ff">
+    <text x="25" y="38" font-size="25" font-weight="750">Model rankings</text>
+    <text x="25" y="63" font-size="14" fill="#bdc9e2">Artificial Analysis Intelligence Index v5.0.2 · original releases</text>
+    <path d="M25 80H719" stroke="#364766"/>
+    <text x="46" y="102" text-anchor="middle" font-size="11" letter-spacing="1" fill="#bdc9e2">RANK</text>
+    <text x="719" y="102" text-anchor="end" font-size="11" letter-spacing="1" fill="#bdc9e2">SCORE</text>
+    <rect x="17" y="112" width="710" height="36" rx="9" fill="#173032" stroke="#284b49"/>
+    <path d="M345.0 111V323" stroke="#344762" stroke-dasharray="2 4"/>
+    <text x="345.0" y="102" text-anchor="middle" font-size="12" fill="#bdc9e2">0</text>
+    <path d="M406.2 111V323" stroke="#344762" stroke-dasharray="2 4"/>
+    <text x="406.2" y="102" text-anchor="middle" font-size="12" fill="#bdc9e2">10</text>
+    <path d="M467.4 111V323" stroke="#344762" stroke-dasharray="2 4"/>
+    <text x="467.4" y="102" text-anchor="middle" font-size="12" fill="#bdc9e2">20</text>
+    <path d="M528.6 111V323" stroke="#344762" stroke-dasharray="2 4"/>
+    <text x="528.6" y="102" text-anchor="middle" font-size="12" fill="#bdc9e2">30</text>
+    <path d="M589.8 111V323" stroke="#344762" stroke-dasharray="2 4"/>
+    <text x="589.8" y="102" text-anchor="middle" font-size="12" fill="#bdc9e2">40</text>
+    <path d="M651.0 111V323" stroke="#344762" stroke-dasharray="2 4"/>
+    <text x="651.0" y="102" text-anchor="middle" font-size="12" fill="#bdc9e2">50</text>
+    <rect x="28" y="117" width="36" height="26" rx="7" fill="#28504b"/>
+    <text x="46" y="135" text-anchor="middle" font-size="14" font-weight="700" fill="#82f4d0">1</text>
+    <text x="78" y="136" font-size="16" font-weight="650">Kimi K3.1 Pro</text>
+    <rect x="345" y="125" width="287.6" height="10" rx="5" fill="url(#leader)"/>
+    <text x="719" y="137" text-anchor="end" font-size="23" font-weight="750" fill="#82f4d0">47</text>
+    <rect x="28" y="161" width="36" height="26" rx="7" fill="#263654"/>
+    <text x="46" y="179" text-anchor="middle" font-size="14" font-weight="700" fill="#d6e1ff">2</text>
+    <text x="78" y="180" font-size="16" font-weight="650">DeepSeek V4.1 Flash 1017 (Max)</text>
+    <rect x="345" y="169" width="195.8" height="10" rx="5" fill="url(#score)"/>
+    <text x="719" y="181" text-anchor="end" font-size="23" font-weight="750" fill="#d6e1ff">32</text>
+    <rect x="28" y="205" width="36" height="26" rx="7" fill="#263654"/>
+    <text x="46" y="223" text-anchor="middle" font-size="14" font-weight="700" fill="#d6e1ff">2</text>
+    <text x="78" y="224" font-size="16" font-weight="650">GLM 5.3 (Max)</text>
+    <rect x="345" y="213" width="195.8" height="10" rx="5" fill="url(#score)"/>
+    <text x="719" y="225" text-anchor="end" font-size="23" font-weight="750" fill="#d6e1ff">32</text>
+    <rect x="28" y="249" width="36" height="26" rx="7" fill="#263654"/>
+    <text x="46" y="267" text-anchor="middle" font-size="14" font-weight="700" fill="#d6e1ff">4</text>
+    <text x="78" y="268" font-size="16" font-weight="650">GLM 5.3 Flash (Max)</text>
+    <rect x="345" y="257" width="171.4" height="10" rx="5" fill="url(#score)"/>
+    <text x="719" y="269" text-anchor="end" font-size="23" font-weight="750" fill="#d6e1ff">28</text>
+    <rect x="28" y="293" width="36" height="26" rx="7" fill="#263654"/>
+    <text x="46" y="311" text-anchor="middle" font-size="14" font-weight="700" fill="#d6e1ff">5</text>
+    <text x="78" y="312" font-size="16" font-weight="650">Gemma 4 26B A4B (Reasoning)</text>
+    <rect x="345" y="301" width="24.5" height="10" rx="5" fill="url(#score)"/>
+    <text x="719" y="313" text-anchor="end" font-size="23" font-weight="750" fill="#d6e1ff">4</text>
+  </g>
+</svg>
