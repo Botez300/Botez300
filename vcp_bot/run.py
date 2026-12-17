@@ -2,7 +2,7 @@
 
 Usage:
   python3 -I run.py sectors  DAILY.json [INTRADAY.json] --scan SCAN.json
-  python3 -I run.py setups   DAILY.json [INTRADAY.json] --scan SCAN.json[,SCAN10.json] [--sectors Technology,Industrials]
+  python3 -I run.py setups   DAILY.json [INTRADAY.json] --scan SCAN.json[,SCAN10.json] [--sectors Technology,Industrials] [--no-canslim]
   python3 -I run.py stops    DAILY.json [INTRADAY.json] --positions POS.json
 
 DAILY.json: saved get_equity_historicals output (interval day, ~1.2 years). Must
@@ -12,6 +12,10 @@ and appended when its date is newer than the last daily bar.
 SCAN.json: saved run_scan / preview_scan output (columns Sector, Earnings date).
 Several scans may be given comma-separated (VCP scan + Trend Template 10/10 scan);
 rows are merged by ticker. `setups` prints a VCP row and a flag row per symbol.
+Hybrid CANSLIM + VCP (Dec 17): the scans also carry EPS Q growth, EPS annual
+growth, Revenue Q growth, ROE, Float and Inst owned columns; canslim.py gates
+actionable setups on C, A, N and L. A scan without those columns fails CANSLIM
+(unless --no-canslim, which reproduces the pure VCP/flag output).
 POS.json: {"SYM": {"entry": 100.0, "initial_stop": 93.0, "current_stop": 95.0}}
 """
 import json
@@ -21,6 +25,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import vcp  # noqa: E402
 import flag  # noqa: E402
+import canslim  # noqa: E402
 
 
 def load_bars(paths):
@@ -72,7 +77,9 @@ def _load_one_scan(path):
         c = r["columns"]
         e = c.get("Earnings date")
         rows[r["ticker"]] = {"sector": c.get("Sector"),
-                             "earnings": int(float(e)) if e not in (None, "", "null") else None}
+                             "earnings": int(float(e)) if e not in (None, "", "null") else None,
+                             "fund": canslim.from_columns(c),
+                             "has_fund": "EPS Q growth" in c}
     return rows
 
 
@@ -108,6 +115,7 @@ def main():
         spy = bars["SPY"]
         today = spy[-1]["date"]
         allowed = set(arg("--sectors").split(",")) if arg("--sectors") else None
+        no_canslim = "--no-canslim" in sys.argv
         print(json.dumps({"market": vcp.market_ok(spy)}))
         evs = []
         for sym, b in bars.items():
@@ -118,12 +126,25 @@ def main():
                 continue
             pair = [vcp.evaluate(sym, b, spy, info.get("earnings"), today),
                     flag.evaluate(sym, b, spy, info.get("earnings"), today)]
-            # one entry per name: VCP wins if both are actionable
-            if pair[0]["actionable"] and pair[1]["actionable"]:
-                pair[1]["actionable"] = False
-                pair[1]["flags"].append("also actionable as VCP; VCP order used")
+            hi52 = max(x["high"] for x in b[-252:])
             for ev in pair:
                 ev["sector"] = info.get("sector")
+                # CANSLIM hybrid gate (C, A, N, L hard; S, I flags). M stays with the SPY gate.
+                if not no_canslim:
+                    rs_ok = (ev.get("rs_gap_6m") or 0) > 0 if ev["pattern"] == "vcp" else (ev.get("rp") or 0) > 70
+                    cs = canslim.evaluate(info.get("fund"), ev["close"], hi52, sector_ok=True, rs_ok=rs_ok)
+                    if not info.get("has_fund"):
+                        cs["canslim_ok"] = False
+                        cs["canslim_failed"] = ["no fundamentals in scan"]
+                    ev.update(cs)
+                    if ev["actionable"] and not cs["canslim_ok"]:
+                        ev["actionable"] = False
+                        ev.setdefault("flags", []).append("setup ok but CANSLIM failed: " + ",".join(cs["canslim_failed"]))
+            # one entry per name: VCP wins if both are still actionable
+            if pair[0]["actionable"] and pair[1]["actionable"]:
+                pair[1]["actionable"] = False
+                pair[1].setdefault("flags", []).append("also actionable as VCP; VCP order used")
+            for ev in pair:
                 if ev["actionable"]:
                     ev["order"] = vcp.entry_order(ev)
                 evs.append(ev)
