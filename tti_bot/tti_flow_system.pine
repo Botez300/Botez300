@@ -1,0 +1,146 @@
+//@version=6
+// Flow System BRB / Breakout — rebuilt from The Trading Initiative's public writing.
+// Entry: breakout-retest-bounce (BRB) or a volume breakout of a horizontal level.
+// Stop: structure low minus a slice of ATR. Targets: 1.618 / 2.618 / 4.236 Fibonacci
+// extensions of the base. Only trades with >= 4:1 reward to the first target.
+// Exits: a third at each target, stop to breakeven after TP1, 10-bar-low trail after TP2.
+// Gates: close above the 200 SMA ("take the layups") and 3-month RS vs SPY > 0.
+strategy("Flow System BRB / Breakout", overlay = true, pyramiding = 0,
+     default_qty_type = strategy.percent_of_equity, default_qty_value = 100,
+     initial_capital = 100000, commission_type = strategy.commission.percent, commission_value = 0.01)
+
+// ---------- inputs
+lookback   = input.int(120, "Resistance lookback (bars)", minval = 20)
+minAge     = input.int(10, "Level min age (bars)", minval = 1)
+maxAge     = input.int(20, "BRB: max bars since breakout", minval = 2)
+retestTol  = input.float(0.5, "Retest tolerance (ATR)", step = 0.1)
+failAtr    = input.float(0.5, "Fail: close below level by (ATR)", step = 0.1)
+stopBuf    = input.float(0.25, "Stop buffer (ATR)", step = 0.05)
+volSurge   = input.float(1.5, "Breakout volume / 50-bar avg", step = 0.1)
+minRR      = input.float(4.0, "Min reward:risk to TP1", step = 0.5)
+riskPct    = input.float(1.0, "Risk per trade (% equity)", step = 0.25)
+trendLen   = input.int(200, "Trend SMA (use 40 on weekly)")
+useRS      = input.bool(true, "Require RS vs SPY > 0 (63 bars)")
+benchSym   = input.symbol("SPY", "Benchmark")
+doBRB      = input.bool(true, "BRB setup")
+doBO       = input.bool(true, "Breakout setup")
+
+// ---------- data
+atrV   = ta.atr(14)
+trendM = ta.sma(close, trendLen)
+bench  = request.security(benchSym, timeframe.period, close)
+rs63   = (close / close[63] - 1) - (bench / bench[63] - 1)
+gateOK = close > trendM and (not useRS or rs63 > 0)
+
+// level = highest high from `lookback` bars ago up to `minAge` bars ago (one bar back)
+level    = ta.highest(high[minAge + 1], lookback - minAge)
+baseLow  = ta.lowest(low[1], lookback)
+volAvg   = ta.sma(volume[1], 50)
+low5     = ta.lowest(low, 5)
+trail10  = ta.lowest(low, 10)[1]
+
+// ---------- BRB state machine
+var float brbLevel   = na
+var float brbBaseLow = na
+var float impulseHi  = na
+var float retestLo   = na
+var float retestHi   = na
+var int   brbBar     = na
+var bool  retested   = false
+
+crossUp = close > level and close[1] <= level
+if crossUp
+    brbLevel   := level
+    brbBaseLow := baseLow
+    impulseHi  := high
+    retestLo   := na
+    retestHi   := na
+    brbBar     := bar_index
+    retested   := false
+
+brbBounce = false
+if not na(brbLevel) and not crossUp
+    impulseHi := math.max(impulseHi, high)
+    if close < brbLevel - failAtr * atrV or bar_index - brbBar > maxAge
+        brbLevel := na
+    else
+        if na(retestLo) or low < retestLo
+            retestLo := low
+            retestHi := high
+        if retestLo <= brbLevel + retestTol * atrV
+            if retested and close > retestHi and close[1] <= retestHi
+                brbBounce := true
+            retested := true
+
+// ---------- breakout
+boSignal = crossUp and volume >= volSurge * volAvg
+
+// ---------- plan
+float sEntry = na
+float sStop  = na
+float sLow   = na
+float sHigh  = na
+string sName = na
+if doBRB and brbBounce and gateOK
+    sEntry := close
+    sStop  := math.min(retestLo, brbLevel) - stopBuf * atrV
+    sLow   := brbBaseLow
+    sHigh  := impulseHi
+    sName  := "BRB"
+else if doBO and boSignal and gateOK
+    sEntry := close
+    sStop  := math.max(low5, close - 2 * atrV) - stopBuf * atrV
+    sLow   := baseLow
+    sHigh  := math.max(level, high)
+    sName  := "BO"
+
+rng = sHigh - sLow
+tp1 = sHigh + 0.618 * rng
+tp2 = sHigh + 1.618 * rng
+tp3 = sHigh + 3.236 * rng
+rr1 = (tp1 - sEntry) / (sEntry - sStop)
+
+var float pStop = na
+var float pTp1  = na
+var float pTp2  = na
+var float pTp3  = na
+var float pEntry = na
+var int   hits  = 0
+var float pQty  = na
+
+if not na(sEntry) and sEntry > sStop and rr1 >= minRR and strategy.position_size == 0
+    qty = math.floor(strategy.equity * riskPct / 100 / (sEntry - sStop))
+    qty := math.min(qty, math.floor(strategy.equity * 0.2 / sEntry))
+    if qty >= 3
+        strategy.entry(sName, strategy.long, qty = qty)
+        pStop  := sStop
+        pTp1   := tp1
+        pTp2   := tp2
+        pTp3   := tp3
+        pEntry := sEntry
+        pQty   := qty
+        hits   := 0
+
+// ---------- manage (thirds, breakeven after TP1, 10-bar-low trail after TP2)
+if strategy.position_size > 0
+    if hits == 0 and high >= pTp1
+        hits := 1
+        pStop := math.max(pStop, pEntry)
+    if hits == 1 and high >= pTp2
+        hits := 2
+    if hits >= 2
+        pStop := math.max(pStop, trail10 - syminfo.mintick)
+    third = math.max(1, math.floor(pQty / 3))
+    strategy.exit("TP1", qty = third, limit = pTp1, stop = pStop, comment_profit = "TP1", comment_loss = "Stop")
+    strategy.exit("TP2", qty = third, limit = pTp2, stop = pStop, comment_profit = "TP2", comment_loss = "Stop")
+    strategy.exit("TP3", qty_percent = 100, limit = pTp3, stop = pStop, comment_profit = "TP3", comment_loss = "Stop")
+
+// ---------- plots
+plot(trendM, "Trend SMA", color.new(color.gray, 30))
+plot(level, "Resistance level", color.new(color.orange, 40), style = plot.style_stepline)
+plot(strategy.position_size > 0 ? pStop : na, "Stop", color.red, style = plot.style_linebr)
+plot(strategy.position_size > 0 ? pTp1 : na, "TP1 1.618", color.green, style = plot.style_linebr)
+plot(strategy.position_size > 0 ? pTp2 : na, "TP2 2.618", color.new(color.green, 40), style = plot.style_linebr)
+plotshape(brbBounce and gateOK, "BRB bounce", shape.triangleup, location.belowbar, color.teal, text = "BRB")
+plotshape(boSignal and gateOK, "Breakout", shape.triangleup, location.belowbar, color.blue, text = "BO")
+alertcondition((brbBounce or boSignal) and gateOK and rr1 >= minRR, "Flow System entry", "{{ticker}} Flow System setup, R:R >= 4")
